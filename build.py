@@ -1,0 +1,18 @@
+from pathlib import Path
+import base64,json,os,csv
+os.chdir(Path(__file__).resolve().parent)
+s=Path('source/template.html').read_text('utf8')
+sw={f.stem:base64.b64encode(f.read_bytes()).decode() for f in sorted(Path('source').glob('*.jpg'))}
+pattern=sw.pop('pattern6')
+sw={k:sw[k] for k in 'mill meadow cement cross gravel straw board sign luck pointer stone brickskin lemon boards'.split()}
+photos={}
+with open('photo-map.csv',encoding='utf-8-sig') as inp:
+ for row in csv.DictReader(inp):
+  if not row['id'].strip():continue
+  n=int(row['id'])
+  f=(Path('dist/photos')/row['filename']).resolve()
+  assert f.parent==Path('dist/photos').resolve() and f.is_file() and n not in photos,row
+  photos[n]='photos/'+f.name
+s=s.replace('__SWATCHES__',json.dumps(sw)).replace('__PATTERN__',pattern).replace('__PHOTOS__',json.dumps(photos))
+Path('dist/index.html').write_text(s,'utf8')
+print('Built dist/index.html | photo links:',len(photos))

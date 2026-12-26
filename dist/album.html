@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>滕家庄园 · 实拍相册</title>
+<style>body{background:#faf6ed;color:#49392e;margin:4vw;font:16px system-ui}a{color:#984928}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}input{padding:12px;background:white;border:1px solid #cebba6;border-radius:6px;max-width:80%}main a{overflow-wrap:anywhere;text-decoration:none}</style>
+<a href="index.html">返回沙盘</a><h1>滕家庄园 · 实拍相册</h1><input id="q" placeholder="按文件名或文件夹筛选"> <label>临时选择本机照片目录 <input id="pick" type="file" webkitdirectory multiple></label><p id="count"></p><main></main>
+<script src="album.js"></script><script>
+let rows=window.album.map(([a,b])=>['photos/'+a,b]);const $=id=>document.getElementById(id);
+function render(){const main=document.querySelector('main');main.replaceChildren();for(const [url,name] of rows){if(!name.toLowerCase().includes($('q').value.toLowerCase()))continue;const a=document.createElement('a'),img=new Image();img.loading='lazy';img.src=url;a.href=url;a.target='_blank';a.append(img,name);main.append(a)}$('count').textContent=rows.length?main.childElementCount+' / '+rows.length+' 张':'可直接选择照片文件夹，或运行导入工具以便下次查看。'}
+$('pick').onchange=e=>{rows=Array.from(e.target.files).filter(f=>/\.(jpe?g|webp|png|gif|avif|bmp)$/i.test(f.name)).map(f=>[URL.createObjectURL(f),f.webkitRelativePath]);render()};$('q').oninput=render;render()
+</script></html>
