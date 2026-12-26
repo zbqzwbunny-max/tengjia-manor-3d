@@ -13519,9 +13519,9 @@ $('stage').addEventListener('webglcontextlost',e=>{e.preventDefault();stopIntro4
 $('stage').addEventListener('webglcontextrestored',()=>{shadow();resize(false)})
 
 
-const photos=__PHOTOS__;
 const noPhoto='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300"><rect width="480" height="300" fill="#f5eee2"/><text x="240" y="156" text-anchor="middle" fill="#70513a" font-size="20">此点位尚未关联实拍</text></svg>');
 function photoURL(id){return photos[id]||noPhoto}
+const photos=__PHOTOS__;
 if(['127.0.0.1','localhost'].includes(location.hostname)){
  const albumButton=document.getElementById('albumLocal');
  albumButton.hidden=false;

@@ -24,7 +24,7 @@ class Handler(SimpleHTTPRequestHandler):
  def send_head(self):
   if urlsplit(self.path).path in ('/','/index.html'):
    page=(base/'dist/index.html').read_text('utf8')
-   data=page.replace('const photos={};','const photos='+json.dumps(local_links())+';').encode()
+   data=page.replace('\nconst photos={};','\nconst photos='+json.dumps(local_links())+';').encode()
    self.send_response(200)
    self.send_header('Content-Type','text/html; charset=utf-8')
    self.send_header('Content-Length',str(len(data)))
