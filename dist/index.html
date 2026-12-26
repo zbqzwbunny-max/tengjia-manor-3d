@@ -3005,10 +3005,10 @@ for(let t=6;t<310;t+=13){let [x,z]=along(3.66,t);if(t>=130&&t<254)lamp(x,z,2.52)
 const tile='#414847',chalk='#f7f2e5',brick='#a36249',pine='#35523b',iron='#4a5354',zinc='#868f89',red='#a33929'
 zone='岸线'
 poly([[0,206],[35,206],[42,211],[43,242],[35,247],[0,248]],.17,.097,'#699591','pond','water')
-for(let j=0;j<44;j++){bush(j,205.3,.92+r()*.58,.65+r()*.56);if(j%3===0)bush(j,257.6,1.7,.87)}
+for(let j=0;j<44;j++){bush(j,205.3,.92+r()*.58,.65+r()*.56);if(j%3===0)bush(j<39?j*.79:j,257.6,1.7,.87)}
 for(let j=0;j<90;j++){let x=1+r()*39,z=211+r()*32;B(x,.111,z,.24+r()*.69,.009,.037,'#8fb3a6')}
 for(let j=0;j<38;j++){bush(42.37,215+j,.77+r()*.58,.66);bush(54.3,215+j,.91+r(),.9)}
-for(let j=0;j<14;j++){tree(2.31+j*2.25,259.63,.41+r()*.17,true);bush(61+1.72*j,259,2.6,1.46)}
+for(let j=0;j<14;j++){tree(2.31+j*1.98,259.63,.41+r()*.17,true);bush(61+1.72*j,259,2.6,1.46)}
 for(let j=0;j<60;j++){let a=j/60*1.15,[x,z]=curve(.245+a*.54,-8.55);bush(x,z,1.27+r(),.81+r()*.69);if(j%3===0)bush(x,z-1.21,1.56,.87)}
 for(let z=127;z<149;z+=5)tree(125,z===127?151:z,.68,true)
 for(let i=0;i<15;i++){let [x,z]=curve(.009+i*.06,-6.25);willow(x,z,7.91+r()*2.82)}
@@ -3028,6 +3028,52 @@ for(let z=43;z<207;z+=13)if(z!==95&&z!==199)lamp(44.45,z,3.4)
 bed(47,206,13,6,'#bdbbad',.132);bed(48.4,261,19,4,'#acaea3',.136)
 for(let [z,Z] of [[44,62],[70,90],[100,104],[112,146],[153,167],[173,192]]){hedge(43.3,z,43.3,Z,1.04,1.22);if(z<148)for(let t=z;t<Z;t+=6.6)tree(42.6,t,.56,true)}
 zone='门楼'
+// Pisa landmark. Work in metres, compensating for the site's nonuniform scale.
+{
+ const savePisa=local
+ local=local.clone().multiply(new T.Matrix4().makeTranslation(33.65,0,258.35)).multiply(new T.Matrix4().makeScale(1/.8,1,1/.9))
+ const pale='#fff4dc',stoneP='#e5d6bc',rimP='#c2ad92',shadeP='#786958'
+ shapes.pisaDrum=new T.CylinderGeometry(1,1,1,48)
+ const discP=(y,r,h,c)=>C(0,y,0,r,h,c,'pisaDrum')
+ discP(-.46,2.92,1.28,'#9c907e');discP(.22,2.86,.12,stoneP);discP(.34,2.68,.12,pale)
+ local=local.clone().multiply(new T.Matrix4().makeTranslation(0,.4,0)).multiply(new T.Matrix4().makeRotationZ(.079))
+ discP(.08,2.49,.39,rimP);discP(.3,2.44,.12,pale)
+ function arcadeP(y,r,h,n,shaft,core,kind){
+  const half=r*sin(PI/n), rise=half*.96, foot=h-rise-.17
+  discP(y+h/2,core,h,kind===2?'#544637':kind===0?stoneP:shadeP)
+  const outline=new T.Shape()
+  outline.moveTo(-half,-.03);outline.lineTo(-half,rise+.12);outline.lineTo(half,rise+.12);outline.lineTo(half,-.03)
+  outline.lineTo(rise,0);outline.absarc(0,0,rise,0,PI,false);outline.closePath()
+  const id='pisaArch'+kind
+  shapes[id] ||= new T.ExtrudeGeometry(outline,{depth:.15,bevelEnabled:false,curveSegments:8})
+  for(let j=0;j<n;j++){
+   let a=j*tau/n,b=a+PI/n
+   at(0,y,0,a,()=>{
+    C(0,foot/2,r,shaft,foot,j%3?pale:stoneP)
+    for(const v of [.08,foot-.08])C(0,v,r,shaft*1.48,.14,pale)
+   })
+   at(0,y,0,b,()=>{
+    item(id,0,foot,r*cos(PI/n)-.095,1,1,1,pale)
+    if(kind===0){
+     if(!j){B(0,.82,core+.01,.82,1.64,.12,'#49352b');B(0,.82,core+.09,.03,1.64,.03,brass)}
+     else B(0,1.65,core+.01,.43,.43,.09,rimP,[0,0,PI/4])
+    }
+    if(kind===2){C(0,1.22,1.16,.19,.4,'#967337');C(0,1.03,1.16,.26,.07,brass)}
+   })
+  }
+  discP(y+h-.13,r+.12,.11,rimP);discP(y+h-.035,r+.19,.12,pale)
+ }
+ arcadeP(.36,2.24,3.54,15,.124,2.11,0)
+ for(let i=0;i<6;i++)arcadeP(3.9+i*1.94,2.17,1.94,30,.069,1.72,1)
+ discP(15.61,2.39,.14,stoneP)
+ arcadeP(15.68,1.49,2.12,12,.096,.85,2)
+ for(let i=0;i<48;i++)C(2.24*sin(i*tau/48),15.88,2.24*cos(i*tau/48),.034,.47,pale)
+ shapes.pisaRail=new T.TorusGeometry(2.24,.048,6,64)
+ item('pisaRail',0,16.11,0,1,1,1,pale,[PI/2,0,0])
+ discP(17.86,1.47,.13,stoneP);discP(17.96,1.32,.09,pale)
+ local=savePisa
+}
+
 function tiled(x,y,z,w,d,h){
 let count=Math.floor(w/.236),step=w/count
 for(let k of [-1,1]){
@@ -11563,6 +11609,11 @@ function fit23(){
 }
 const deck48=[[96.63,4.63,77.84],[101.16,1.16,72.73],54];
 let zoomed24=null;function pose11(){if(k11===23){cam.fov=38;cam.updateProjectionMatrix();const view=fit23();homeRange52=view[1];travel(...view,0);return;}
+ if(k11===1&&!zoomed24){
+ const dist=Math.max(35,30/cam.aspect)
+ cam.fov=43;cam.updateProjectionMatrix();controls.target.set(44.6,8.75,257.8)
+ cam.position.copy(controls.target).add(V(0,.075,1).multiplyScalar(dist));controls.update();return
+ }
  if(k11===6&&!zoomed24){
    const short=innerHeight<=540,compact=short||innerWidth<=980
    const pad=compact?(short?64:innerWidth<=615?188:innerWidth<=790?156:132):0
