@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env*
+.venv/
+.sites-checkout/
+dist/photos/
+dist/photo-index.csv
+*.heic
+*.HEIC
+*.mov
+*.MOV
+*.mp4

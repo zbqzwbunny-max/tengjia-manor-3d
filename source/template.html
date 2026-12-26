@@ -550,7 +550,7 @@ body.inspect41:has(#menu22:not([hidden])) #info41{display:none!important}
 #tags40 span{position:absolute;transform:translate(-50%,-50%);padding:6px 14px;background:#fffdf4f5;color:#173e30;box-shadow:0 2px 9px #14271730;border-radius:20px;font:600 15px/1.4 system-ui;letter-spacing:.1em;white-space:nowrap}
 #tags40 span:last-child,#audit26 #cut40{background:#214937;color:#fffdf6}
 #tags40 [hidden],#tags40[hidden]{display:none!important}
-</style><div id="tags40" hidden=""></div><div id="dock22"><button id="all22">全景</button><button id="more22" aria-expanded="false">更多</button><div id="menu22" hidden=""><button id="labels41">隐藏地点名称</button><button id="about41">改造说明</button><button id="test22">活动试排</button><button id="sky22">四季天气</button><button id="snap22">保存截图</button><button id="editor22">布置工具</button></div></div>
+</style><div id="tags40" hidden=""></div><div id="dock22"><button id="all22">全景</button><button id="more22" aria-expanded="false">更多</button><div id="menu22" hidden=""><button id="labels41">隐藏地点名称</button><button id="about41">改造说明</button><button id="test22">活动试排</button><button id="sky22">四季天气</button><button id="snap22">保存截图</button><button id="editor22">布置工具</button><button id="albumLocal" hidden>实景相册</button></div></div>
 
 <style>
 #indoorTools50{display:none}
@@ -6756,7 +6756,7 @@ if(sel===2)s+='<div class="line">'+action('载入河畔花园婚礼','preset1')+
 let ix=aligned&&ids.includes(shotID)?shotID:ids[0]
 s+='<div class="grid two">'+ids.filter(i=>shots[i]).map(i=>action(shots[i][0],'snap'+i,aligned&&i===shotID?'on':'')).join('')+'</div>'
 if(aligned&&ids.includes(shotID))s+='<p>当前为「'+shots[shotID][0]+'」估算机位，照片可放大。</p>'
-for(let i of [ix,...ids.filter(n=>n!==ix)])s+='<img loading="lazy" decoding="async" data-img="'+i+'" src="'+photos[i]+'"><p>'+({124:'全园航拍 · 日期未核',108:'DJI 0152 · 后场',109:'DJI 0153 · 前场',191:'IMG_2840',193:'IMG_2842',165:'IMG_2824',204:'IMG_2856',208:'IMG_2860',210:'IMG_2862',110:'DJI 0154 · 后园',15:'光伏厅 · 装修前',101:'光伏厅 · 山墙',611:'IMG_9379 · 布置参照',609:'IMG_9377 · 走廊位置待核',613:'IMG_9381 · 背景参照'}[i]||'IMG_'+(8301+i))+'</p>'
+for(let i of [ix,...ids.filter(n=>n!==ix)])s+='<img loading="lazy" decoding="async" data-img="'+i+'" src="'+photoURL(i)+'"><p>'+({124:'全园航拍 · 日期未核',108:'DJI 0152 · 后场',109:'DJI 0153 · 前场',191:'IMG_2840',193:'IMG_2842',165:'IMG_2824',204:'IMG_2856',208:'IMG_2860',210:'IMG_2862',110:'DJI 0154 · 后园',15:'光伏厅 · 装修前',101:'光伏厅 · 山墙',611:'IMG_9379 · 布置参照',609:'IMG_9377 · 走廊位置待核',613:'IMG_9381 · 背景参照'}[i]||'IMG_'+(8301+i))+'</p>'
 s+='<div class="line">'+action('进入布置','editor')+'</div>'}
 if(tab<2&&!(studio44&&tab===0))s=portalHints8()+checkPanel()+s
 el.innerHTML=s;el.scrollTop=keep?old:0
@@ -8700,7 +8700,7 @@ function drawDim8(c,proj){
 }
 function dimPanel8(b,btn){
  let i=dimIndex8,q=dims8[i],d=log8['m'+i]||{}
- b.innerHTML='<select id="q8" class="sel8" aria-label="核对位置">'+dims8.map((a,k)=>'<option value="'+k+'">'+rnum(k+1)+'　'+a.name+(log8['m'+k]?.d?'　已录':'')+'</option>').join('')+'</select><div class="pair8"><div><b>A</b>'+q.l+'</div><div><b>B</b>'+q.r+'</div></div><div class="form8"><label>现场水平距离（米）<input id="dist8" type="number" step="any" min="0.001" inputmode="decimal" placeholder="待量"></label><output id="diff8"></output><label>照片编号与复量说明<input id="note8" maxlength="220" placeholder="选填，注明参照点"></label></div><div class="rText">'+q.help+'</div><button class="fieldImg"><img alt="现场参照" src="'+photos[q.img]+'">查看参照照片</button><div class="rIntro">记录保存在本浏览器，不会自动拉伸模型。导出包含 12 组尺寸和 16 个点位。</div>'
+ b.innerHTML='<select id="q8" class="sel8" aria-label="核对位置">'+dims8.map((a,k)=>'<option value="'+k+'">'+rnum(k+1)+'　'+a.name+(log8['m'+k]?.d?'　已录':'')+'</option>').join('')+'</select><div class="pair8"><div><b>A</b>'+q.l+'</div><div><b>B</b>'+q.r+'</div></div><div class="form8"><label>现场水平距离（米）<input id="dist8" type="number" step="any" min="0.001" inputmode="decimal" placeholder="待量"></label><output id="diff8"></output><label>照片编号与复量说明<input id="note8" maxlength="220" placeholder="选填，注明参照点"></label></div><div class="rText">'+q.help+'</div><button class="fieldImg"><img alt="现场参照" src="'+photoURL(q.img)+'">查看参照照片</button><div class="rIntro">记录保存在本浏览器，不会自动拉伸模型。导出包含 12 组尺寸和 16 个点位。</div>'
  $('q8').value=i;$('q8').onchange=e=>goDim8(+e.target.value)
  const dist=$('dist8'),note=$('note8'),diff=$('diff8')
  dist.value=d.d||'';note.value=d.note||''
@@ -8711,7 +8711,7 @@ function dimPanel8(b,btn){
   if(write){store8('m'+i,{d:v,note:note.value});$('q8').options[i].textContent=rnum(i+1)+'　'+q.name+(v?'　已录':'')}
  }
  sync(false);dist.oninput=note.oninput=()=>sync(true)
- b.querySelector('.fieldImg').onclick=()=>{let p=$('photo');p.firstChild.src=photos[q.img];p.lastChild.textContent=q.name+'　点击关闭';p.showModal()}
+ b.querySelector('.fieldImg').onclick=()=>{let p=$('photo');p.firstChild.src=photoURL(q.img);p.lastChild.textContent=q.name+'　点击关闭';p.showModal()}
  b.append(aBtn8('返回实景校对',()=>inspectField()))
  btn('上一处',()=>goDim8(i-1));btn('导出记录',export8);btn('下一处',()=>goDim8(i+1))
 }
@@ -11663,7 +11663,7 @@ function paint11(){
  $('raw11').setAttribute('aria-pressed',old10)
  $('new11').setAttribute('aria-pressed',!old10)
  $('foot11').textContent=walking?'返回':'步行'
- $('pic11').src=photos[a[2]]
+ $('pic11').src=photoURL(a[2])
  if(!restoring11)restoring11=changes11()
  restoring11(!old10)
  const active26={small:['aisle26','small26'],large:['aisle26','session16'],rain:['aisle26','rain26'],games:['west26'],lab:['lab26'],flowers:['class20'],dinner:['tea20']}[mode26]||[]
@@ -11923,7 +11923,7 @@ function render10(){
  $('region10').value=pt10
  $('key10').textContent=p[1]+'　方案点位'+p[10]
  $('issue10').textContent=p[7];$('fix10').textContent=p[8];$('risk10').textContent='待核　'+p[9]
- $('pic10').src=photos[p[3]];$('src10').textContent='实拍 '+p[3]+' · 点击看原图，非同机位'
+ $('pic10').src=photoURL(p[3]);$('src10').textContent='实拍 '+p[3]+' · 点击看原图，非同机位'
  $('map10').hidden=!pins10||walking
  shadow()
 }
@@ -13216,8 +13216,8 @@ function shotList(b,f,btn){
  btn('全园沙盘',()=>{leaveReview();start11(23)})
  btn('从未拍处开始',()=>pickIssue(targets.find(s=>!done(s.id))?.id||1))
  }else{
- b.innerHTML='<div class="rTitle">'+rBadge(q)+'<b>'+q.title+'</b><em>'+(q.important?'优先补拍':'建议补拍')+'</em></div><div class="how"><b>站在蓝点，沿箭头拍</b><br>'+q.note+'</div><div class="rText rCheck"><strong>待确认</strong>'+q.why+'</div><button class="fieldImg"><img src="'+photos[q.img]+'" alt="现有参照照片">放大现有参照照片 ↗</button><p class="rIntro">站位是示意，请在现场可通行处取景。按 '+rnum(q.id)+' 号归组即可。勾选只记录在本机，不会上传照片。</p>'
- surveyForm8(q,b);b.querySelector('button.fieldImg').onclick=()=>{let d=$('photo');d.firstChild.src=photos[q.img];d.lastChild.textContent=q.title+'　·　点击关闭';d.showModal()}
+ b.innerHTML='<div class="rTitle">'+rBadge(q)+'<b>'+q.title+'</b><em>'+(q.important?'优先补拍':'建议补拍')+'</em></div><div class="how"><b>站在蓝点，沿箭头拍</b><br>'+q.note+'</div><div class="rText rCheck"><strong>待确认</strong>'+q.why+'</div><button class="fieldImg"><img src="'+photoURL(q.img)+'" alt="现有参照照片">放大现有参照照片 ↗</button><p class="rIntro">站位是示意，请在现场可通行处取景。按 '+rnum(q.id)+' 号归组即可。勾选只记录在本机，不会上传照片。</p>'
+ surveyForm8(q,b);b.querySelector('button.fieldImg').onclick=()=>{let d=$('photo');d.firstChild.src=photoURL(q.img);d.lastChild.textContent=q.title+'　·　点击关闭';d.showModal()}
  btn('清单',()=>pickIssue(0))
  btn(done(q.id)?'✓ 已拍':'标为已拍',()=>{
  progress=done(q.id)?progress.filter(i=>i!==q.id):[...progress,q.id]
@@ -13291,10 +13291,10 @@ function rearFit(){
 function rearPane(b,f,btn){
  $('rExport').style.display='none'
  let [img,title,v,info,check,alt]=rearSet[gardenView]
- b.innerHTML='<select aria-label="选择后园机位" id="r6pick">'+rearSet.map((q,i)=>'<option value="'+i+'">'+rnum(i+1)+'　'+q[1]+'</option>').join('')+'</select><button id="r6photo"><img alt="'+title+'" src="'+photos[img]+'"><span>实拍　↗</span></button><div class="r6extras"><button id="r6more">另一角度 ↗</button><button id="r6reset">恢复机位</button></div><div class="rText">'+info+'</div><div class="rText rCheck"><strong>待核实</strong>'+check+'</div><button id="r6back">返回实景校对</button>'
+ b.innerHTML='<select aria-label="选择后园机位" id="r6pick">'+rearSet.map((q,i)=>'<option value="'+i+'">'+rnum(i+1)+'　'+q[1]+'</option>').join('')+'</select><button id="r6photo"><img alt="'+title+'" src="'+photoURL(img)+'"><span>实拍　↗</span></button><div class="r6extras"><button id="r6more">另一角度 ↗</button><button id="r6reset">恢复机位</button></div><div class="rText">'+info+'</div><div class="rText rCheck"><strong>待核实</strong>'+check+'</div><button id="r6back">返回实景校对</button>'
  if([0,1,2,6,9].includes(gardenView)){let t=document.createElement('button');t.className='a8btn';t.textContent=rearProps8?'收起球台与长桌':'显示球台与长桌';t.onclick=()=>{rearProps8=!rearProps8;applyBase();rPanel();dirty=true};$('r6back').before(t)}
  $('r6pick').value=gardenView;$('r6pick').onchange=e=>rearOpen(+e.target.value)
- let enlarge=i=>{let p=$('photo');p.firstChild.src=photos[i];p.lastChild.textContent=title+' · 点击关闭';p.showModal()}
+ let enlarge=i=>{let p=$('photo');p.firstChild.src=photoURL(i);p.lastChild.textContent=title+' · 点击关闭';p.showModal()}
  $('r6photo').onclick=()=>enlarge(img);$('r6more').onclick=()=>enlarge(alt)
  $('r6reset').onclick=()=>{reviewUp=false;rearFit()}
  $('r6back').onclick=()=>inspectField(5)
@@ -13347,8 +13347,8 @@ function surveyPanel(s,b,f,btn){
  b.append(aBtn8('全园尺寸复核　12 组',()=>goDim8()));let r6=document.createElement('button');r6.textContent='后园实拍对照　·　11 处 →';r6.className='r6link';r6.onclick=()=>rearOpen(0);b.append(r6);for(let item of reviewTab===2?siteNotes:rItems())link(item)
  btn('回到沙盘',()=>leaveReview());btn('逐处查看 →',()=>{if(reviewTab===2)reviewTab=0;pickIssue(reviewTab?2:1)})
  }else{
- b.innerHTML='<div class="rTitle">'+rBadge(s)+'<b>'+s.title+'</b><em>尺寸待量</em></div><div class="rText rCheck"><strong>待核实</strong>'+s.check+'</div><div class="rPhotos">'+s.imgs.map(([i,t])=>'<button><img alt="'+t+'" src="'+photos[i]+'">'+t+' ↗</button>').join('')+'</div><div class="rText"><strong>现场依据</strong>'+s.obs+'</div><div class="rText"><strong>模型处理</strong>'+s.fix+'</div><div class="rIntro">虚线框标记核对范围。位置按影像估算，不能直接用于施工放样。</div>'
- b.querySelectorAll('.rPhotos button').forEach((el,i)=>el.onclick=()=>{let p=$('photo');p.firstChild.src=photos[s.imgs[i][0]];p.lastChild.textContent=s.imgs[i][1]+'　·　点击返回';p.showModal()})
+ b.innerHTML='<div class="rTitle">'+rBadge(s)+'<b>'+s.title+'</b><em>尺寸待量</em></div><div class="rText rCheck"><strong>待核实</strong>'+s.check+'</div><div class="rPhotos">'+s.imgs.map(([i,t])=>'<button><img alt="'+t+'" src="'+photoURL(i)+'">'+t+' ↗</button>').join('')+'</div><div class="rText"><strong>现场依据</strong>'+s.obs+'</div><div class="rText"><strong>模型处理</strong>'+s.fix+'</div><div class="rIntro">虚线框标记核对范围。位置按影像估算，不能直接用于施工放样。</div>'
+ b.querySelectorAll('.rPhotos button').forEach((el,i)=>el.onclick=()=>{let p=$('photo');p.firstChild.src=photoURL(s.imgs[i][0]);p.lastChild.textContent=s.imgs[i][1]+'　·　点击返回';p.showModal()})
  btn('列表',()=>pickIssue(0))
  if(s.id<=2)roofControls8(b);if(s.id===3||s.id===4){btn(cutaway?'还原屋顶':'剖开屋顶',()=>{setCut(!cutaway);rPanel()})}
  if([5,6,7].includes(s.id)){let t=document.createElement('button');t.className='r6link';t.textContent='后园实拍对照　·　11 处 →';t.onclick=()=>rearOpen(s.id===5?0:s.id===6?4:6);b.querySelector('.rTitle').after(t)}
@@ -13402,8 +13402,8 @@ function rPanel(){
  function btn(txt,cb){let el=document.createElement('button');el.textContent=txt;el.onclick=cb;f.append(el)}
  if(dimIndex8>=0)return dimPanel8(b,btn);if(isGarden())return rearPane(b,f,btn);if(audit)return surveyPanel(s,b,f,btn)
  if(s){
- b.innerHTML='<div class="rTitle">'+rBadge(s)+'<b>'+s.title+'</b>'+(s.hot?'<em>优先改造</em>':'')+'</div><div class="rPhotos">'+s.imgs.map(([n,t])=>'<button title="放大实拍"><img src="'+photos[n]+'" alt="'+t+'">'+t+' ↗</button>').join('')+'</div>'+['现场观察','建议做法','待核实'].map((t,i)=>'<div class="rText '+(i===2?'rCheck':'')+'"><strong>'+t+'</strong>'+[s.obs,s.fix,s.check][i]+'</div>').join('')+'<div class="rIntro">色块表示关注范围，位置及尺寸按影像估算。</div>'
- b.querySelectorAll('.rPhotos button').forEach((el,i)=>el.onclick=()=>{let p=$('photo');p.firstChild.src=photos[s.imgs[i][0]];p.lastChild.textContent=s.imgs[i][1]+'　·　点击返回';p.showModal()})
+ b.innerHTML='<div class="rTitle">'+rBadge(s)+'<b>'+s.title+'</b>'+(s.hot?'<em>优先改造</em>':'')+'</div><div class="rPhotos">'+s.imgs.map(([n,t])=>'<button title="放大实拍"><img src="'+photoURL(n)+'" alt="'+t+'">'+t+' ↗</button>').join('')+'</div>'+['现场观察','建议做法','待核实'].map((t,i)=>'<div class="rText '+(i===2?'rCheck':'')+'"><strong>'+t+'</strong>'+[s.obs,s.fix,s.check][i]+'</div>').join('')+'<div class="rIntro">色块表示关注范围，位置及尺寸按影像估算。</div>'
+ b.querySelectorAll('.rPhotos button').forEach((el,i)=>el.onclick=()=>{let p=$('photo');p.firstChild.src=photoURL(s.imgs[i][0]);p.lastChild.textContent=s.imgs[i][1]+'　·　点击返回';p.showModal()})
  btn('返回列表',()=>pickIssue(0));btn('下一处 →',()=>pickIssue(reviewTab===1?s.id===5?3:s.id+1:s.id%8+1));btn(s.id===5?'预演婚礼':'在此试改',()=>leaveReview(true))
  }else if(reviewTab===2){
  b.innerHTML='<p class="rIntro">以下项目尚需到场确认，暂不标注位置。勾选仅记录本次核查进度，关闭网页后清空。</p>'+surveys.map(([t,c],i)=>'<label class="rTask"><input type="checkbox" '+(checkedSites.has(i)?'checked':'')+'><span><b>'+t+'</b>'+c+'</span></label>').join('')
@@ -13519,4 +13519,12 @@ $('stage').addEventListener('webglcontextlost',e=>{e.preventDefault();stopIntro4
 $('stage').addEventListener('webglcontextrestored',()=>{shadow();resize(false)})
 
 
-const photos=__PHOTOS__;boot()}</script></body></html>
+const photos=__PHOTOS__;
+const noPhoto='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300"><rect width="480" height="300" fill="#f5eee2"/><text x="240" y="156" text-anchor="middle" fill="#70513a" font-size="20">此点位尚未关联实拍</text></svg>');
+function photoURL(id){return photos[id]||noPhoto}
+if(['127.0.0.1','localhost'].includes(location.hostname)){
+ const albumButton=document.getElementById('albumLocal');
+ albumButton.hidden=false;
+ albumButton.onclick=()=>window.open('album.html','_blank','noopener');
+}
+boot()}</script></body></html>
