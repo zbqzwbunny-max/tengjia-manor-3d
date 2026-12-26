@@ -1,5 +1,23 @@
 # 滕家庄园 · 3D 数字沙盘
 
+## Blender 可编辑工程与 GLB
+
+- [改造前工程](Blender工程/可编辑工程/滕家庄园_改造前.blend) · [改造后工程](Blender工程/可编辑工程/滕家庄园_改造后.blend) · [编辑指南](Blender工程/可编辑工程/编辑指南.txt)
+- [两套 GLB](Blender工程/输出) · [导出和验证说明](Blender工程/使用与验证说明.md) · [SHA-256 校验清单](Blender工程/SHA256SUMS.txt)
+- [改造前预览](Blender工程/验证/改造前-工程预览.png) · [改造后预览](Blender工程/验证/改造后-工程预览.png)
+
+四个模型由 Git LFS 管理。安装 Git LFS 后运行以下命令，已有仓库可直接在仓库根目录执行 git lfs pull。
+
+```sh
+git lfs install
+git clone https://github.com/zbqzwbunny-max/tengjia-manor-3d.git
+cd tengjia-manor-3d
+git lfs pull
+git lfs fsck
+```
+
+用 Blender 5.3.1 打开 .blend 即可编辑，无需重新导入 GLB。模型、打包贴图和渲染预览都在 Blender工程 目录中。此目录是本次交付的版本快照，后续请确认正在修改的文件属于此 Git 工作区。独立导出目录的修改不会自动进入 Git。导出工具另需 Python 3.12、Chrome、Blender 和 python -m pip install -r Blender工程/requirements.txt。临时输出和原始照片不参与版本管理。
+
 ## 本地使用
 
 Windows 安装 Python 3.11 或更新版，双击 Start.cmd，或在仓库目录执行 python serve.py。使用支持 WebGL 2 的 Chrome 或 Edge 打开 http://127.0.0.1:8765/ 。关闭命令窗口或按 Ctrl+C 停止。端口被占用时可运行 python serve.py 8766。运行及构建仅使用 Python 标准库，Three.js 已内嵌，无需 npm 或线上托管。

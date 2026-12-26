@@ -10,3 +10,7 @@ dist/photo-index.csv
 *.mov
 *.MOV
 *.mp4
+
+/Blender工程/再次导出/
+*.blend[0-9]*
+*.log
