@@ -20,9 +20,9 @@ zone='白顶内景'
   B(x+w/2,1.278,z,w,.109,.26,white,0,'stone50')
   for(let j=0;j<9;j++){
    const u=x+w*(j+.5)/9
-   C(u,.928,z,.046,.601,white)
-   O(u,.85,z,.093,.169,.085,white)
-   for(let y of [.685,1.169])C(u,y,z,.081,.081,white)
+   C(u,.928,z,.046,.601,white,'cyl','stone50')
+   O(u,.85,z,.093,.169,.085,white,'ball','stone50')
+   for(let y of [.685,1.169])C(u,y,z,.081,.081,white,'cyl','stone50')
   }
   B(x, .9,z,.143,.93,.214,white)
   if(k<5)curtain50(x+.13,front-.435,.316,2.71,'#b69770',PI,1.331)
@@ -32,16 +32,20 @@ zone='白顶内景'
  for(let j=0;j<8;j++)B(X(515),4.348,Z(1108+j*18),X(848)-X(181),.088,.057,'#41464a',0,'inox56')
  for(let j=0;j<8;j++){
   const x=X(299+j*71)
-  C(x,4.156,Z(1120),.078,.244,'#ccc9bd')
+  C(x,4.156,Z(1120),.078,.244,'#ccc9bd','cyl','inox56')
+  C(x,4.044,Z(1120),.083,.024,'#4b4843','cyl','inox56')
   C(x,4.029,Z(1120),.063,.014,'#fff6dc','cyl',light)
  }
  mode='main'
  // 0704, 0710, 0714. Recessed ceiling with two parallel light channels.
  mode='roof'
  for(let x of [312,384,432,505]){
-  B(X(x),3.806,Z(940),.483,.128,Z(1094)-Z(786),white)
+  B(X(x),3.806,Z(940),.483,.128,Z(1094)-Z(786),white,0,'plaster65')
+  for(const side of [-1,1]){
+   B(X(x)+side*.249,3.829,Z(940),.016,.015,Z(1094)-Z(786),'#ffebc8',0,light)
+  }
   for(let j=0;j<7;j++){
-   C(X(x),3.736,Z(805+j*45),.081,.024,'#a29a88')
+   C(X(x),3.736,Z(805+j*45),.081,.024,'#ac9b82','cyl','inox56')
    C(X(x),3.721,Z(805+j*45),.062,.017,'#fff7e8','cyl',light)
   }
  }

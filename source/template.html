@@ -3557,6 +3557,11 @@ function table50(x,z,kind){
  }
  level8(x,z,0,()=>{
   S(0,0,R+.84,R+.84,floor+.004)
+  if(blue){
+   // Only the four blue sets. Reuse the ring and shade batches at true scale.
+   S(0,0,R*.68,R*.68,top+.001)
+   item('loop50',0,top-.021,0,R-.008,.24,R-.008,'#bc8a51',0,'fabric50')
+  }
   if(timber){
    for(const a of [-1,1]){
     for(const b of [-1,1])B(.417*a,floor+.354,.417*b,.032,.704,.032,'#3e3b36')
@@ -3574,6 +3579,10 @@ function table50(x,z,kind){
   C(0,top-.018,0,R,.036,timber?'#ca9257':skirt,'round50')
   // Glass lazy Susan, a slim polished edge and a brass central bearing.
   const turn=R*.59
+  if(blue){
+   item('loop50',0,top+.027,0,turn-.009,.21,turn-.009,'#91b2ad',0,'glass50')
+   item('loop50',0,top+.024,0,.156,.21,.156,'#dda655',0,'inox56')
+  }
   if(room){
    C(0,top+.039,0,.339,.016,'#c3a357','round50')
    C(0,top+.051,0,.29,.015,'#d2cf84','round50')
@@ -3593,8 +3602,16 @@ function table50(x,z,kind){
      return [f*X,.445-v*(.437+.005*cos(a*16)),f*Z]
     },0,0,d,'#203888',0,'fabric50')
     item('pad53',0,.663,back,.226,.076,.27,upholstery,[-PI/2-.074,0,0])
-    O(0,.856,back+.013,.217,.116,.037,upholstery)
-    B(0,.583,back+.036,.417,.061,.022,'#2c4ba6')
+    S(0,d,.485,.462,.004)
+    if(!shapes.crown65)shapes.crown65=new T.SphereGeometry(1,18,10)
+    O(0,.856,back+.013,.217,.116,.037,upholstery,'crown65','fabric50')
+    // Welt follows the rounded backrest. The original pad remains the collision proxy.
+    cloth('welt65',32,5,(u,v)=>{
+     const a=u*tau,b=v*tau,f=1/Math.pow(cos(a)**6+sin(a)**6,1/6)
+     const y=(.244*f+.004*cos(b))*sin(a)
+     return [(.204*f+.004*cos(b))*cos(a),y,.0375-.074*y+.004*sin(b)]
+    },0,.663,back,'#516cac',0,'fabric50')
+    B(0,.583,back+.036,.417,.061,.022,'#38579c',0,'fabric50')
     return
    }
    B(0,.405,d,.421,.036,.384,frame)
@@ -3665,7 +3682,7 @@ for(const [a,b,p,name] of [[288,529,472,'四号包厢'],[529,689,653.5,'三号�
  curtain50(mid,zz61(1094),xx61(b-38)-xx61(a+8),2.66,'#a87c5c',PI,.89)
 
  mode='roof'
- rect61(a,b,781,1099,3.87,4.03,a===288?'#f7efe4':'#ad7a48',a===288?'main':'oak50')
+ rect61(a,b,781,1099,3.87,4.03,a===288?'#f7efe4':'#ad7a48',a===288?'plaster65':'oak50')
  for(const u of [a+11,b-11])rect61(u-2,u+2,783,1097,3.71,3.87,oak,'oak50')
  for(const y of [793,1087])rect61(a,b,y-2,y+2,3.71,3.87,oak,'oak50')
  mode='main'
@@ -5281,6 +5298,8 @@ if(web&&!cache){
 for(let batch of batches.values()){
 let {zone,mode,shape,type,items}=batch,mesh=new T.InstancedMesh(shapes[shape],mat(type),items.length)
 if(type==='floret'){let attr=new Float32Array(items.length*3);for(let i=0;i<items.length;i++)items[i][2].toArray(attr,i*3);mesh.geometry=mesh.geometry.clone();mesh.geometry.setAttribute('anchor',new T.InstancedBufferAttribute(attr,3))}
+// Draw opaque room surfaces early so depth testing rejects hidden landscaping.
+if(['白顶内景','中廊内景','光伏内景'].includes(zone)&&!mesh.material.transparent)mesh.renderOrder=shape==='box'?-2:-1
 mesh.name=zone+' · '+shape;mesh.userData={zone,mode,type,retire19:batch.retire19};mesh.castShadow=!['shade','pane','water','spray','flowerbed'].includes(type);mesh.receiveShadow=type!='shade';if(type==='rootVolume'){mesh.layers.set(31);mesh.castShadow=mesh.receiveShadow=false}
 for(let i=0;i<items.length;i++){mesh.setMatrixAt(i,items[i][0]);mesh.setColorAt(i,new T.Color(items[i][1]))}if(type==="grassblade"||type==="willow"||type==="cluster")mesh.castShadow=false;world.add(mesh)}
 return {world,materials,batches,shapes}}
@@ -12523,11 +12542,16 @@ function light50(){
  const [x,z]=localXZ(eye.x,eye.z),zone=walking&&cad56.zoneAt(x,z)
  const hall=zone==='solar'&&x>=cad56.px(288)&&x<cad56.px(1587),corr=zone==='link'
  const flat=x<cad56.px(288)||(x<cad56.px(848)&&z<cad56.white.rear)||x>cad56.px(1462)||zone==='solar'&&!hall
- const height=hall?5.13:corr||flat?3.02:z>(x<86?cad56.white.rear:cad56.white.bay)?3.36:3.88
+ // Keep the existing pair of unshadowed fills below the ceiling. Lower the
+ // near light and bias the far one towards the room, away from the visitor.
+ const kitchen=x>cad56.px(1462)&&z>cad56.pz(661)
+ const suite=zone==='white'&&x>cad56.px(288)&&x<cad56.px(529)&&z>cad56.pz(781)&&z<cad56.pz(1099)
+ const aisle=zone==='white'&&x<cad56.px(848)&&z>cad56.pz(1099)
+ const height=hall?5.13:corr||flat?3.02:aisle?3.19:z>cad56.white.bay?3.36:3.88
  for(let j=0;j<2;j++){
   const a=fills50[j]
   if(!walking){a.visible=false;a.intensity=0;continue}
-  const target=zone?(corr?3.3:hall?16:flat?5.2:8.1):0
+  const target=zone?(kitchen?(j?7.2:3.1):suite?(j?5.8:2.5):aisle?(j?6.7:3.2):corr?3.3:hall?16:flat?5.2:8.1):0
   const delta=target-a.intensity
   a.intensity=Math.abs(delta)<.04?target:a.intensity+delta*.28
   a.visible=a.intensity>0
@@ -12535,7 +12559,7 @@ function light50(){
   if(Math.abs(delta)>.04)dirty=true
   const reach=j?(corr?4.1:hall?6.7:3.3):.28
   a.position.set(eye.x-reach*Math.sin(yaw),height,eye.z-reach*Math.cos(yaw))
-  a.color.set(corr||flat?0xf3f7ff:j?0xffebc9:0xfff3df)
+  a.color.set(kitchen?0xe4f4ff:suite||aisle?(j?0xffdeb2:0xfff2de):corr||flat?0xf3f7ff:j?0xffebc9:0xfff3df)
  }
 }
 function tag50(){
