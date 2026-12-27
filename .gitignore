@@ -14,3 +14,7 @@ dist/photo-index.csv
 /Blender工程/再次导出/
 *.blend[0-9]*
 *.log
+
+/.desktop-preview
+/preview56_lan.py
+/V56-LAN.cmd

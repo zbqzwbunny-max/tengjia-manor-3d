@@ -1,0 +1,78 @@
+()=>{
+const {cad56,world,cam,eye,rend,step,roomView50,localXZ,boundary,walkGrid,entrances,floor55,applyBase,rooms50,moveThroughDoors,drive,start}=audit56
+const pos=()=>localXZ(eye.x,eye.z).map(n=>+n.toFixed(3))
+const blockers=(x,z)=> (walkGrid.get(Math.floor(x/4)*1000+Math.floor(z/4))||[]).filter(([l,r,t,b,g,rad])=>g.visible&&x>l&&x<r&&z>t&&z<b&&(!rad||Math.hypot(.8*(x-(l+r)/2),.9*(z-(t+b)/2))<rad)).map(([l,r,t,b,g])=>[g.name,...[l,r,t,b].map(q=>+q.toFixed(2))])
+const out={gl:rend.capabilities.isWebGL2,points:{},paths:{},probes:[],tables:[]}
+for(const [k,[name,x,z]] of Object.entries(rooms50)){
+ if(['inside','fishbridge'].includes(k))continue
+ roomView50(k)
+ if(Math.hypot(pos()[0]-x,pos()[1]-z)>.05)out.points[k]=[pos(),blockers(x,z).slice(0,2)]
+}
+const {px:X,pz:Z}=cad56
+function walk(label,k,u,v,tx,ty){
+ roomView50(k);start(X(u),Z(v))
+ const axis=u===tx?1:0,goal=axis?Z(ty):X(tx),dir=Math.sign(goal-pos()[axis])
+ const angle=axis?(dir>0?Math.PI:0):-dir*Math.PI/2
+ let i=0
+ for(;i<460&&(goal-pos()[axis])*dir>.058;i++)drive('w',angle,5)
+ let [a,b]=pos()
+ out.paths[label]=[i<460,pos(),+(eye.y-floor55(a,b)).toFixed(3)]
+ if(i===460)out.paths[label].push(blockers(a+(axis?0:dir*.13),b+(axis?dir*.13:0)).slice(0,3))
+}
+// Check the unchanged site coordinates independently of the plan registration.
+const siteY=z=>1246+(z-143.35)*25.2
+const siteX=x=>279+(x-60)*22.4
+walk('stageToRoad','stageoutside',136,188,siteX(48.4),188)
+walk('roadToBench','roadcorner',siteX(48.4),188,siteX(48.4),siteY(142.84))
+walk('benchApron','roadcorner',siteX(48.4),siteY(142.84),siteX(54.3),siteY(142.84))
+for(const z of [123.43,129.35])walk('annexDoor'+z,'annexside',siteX(50.45),siteY(z),siteX(54.02),siteY(z))
+walk('pondApproach','bridgewalk',siteX(58.85),siteY(154),siteX(58.85),siteY(145.88))
+walk('parkingCrossing','bridgewalk',siteX(48.4),siteY(170.2),siteX(60),siteY(170.2))
+for(const [x,z] of [[55,144],[55,184],[54,141.85],[52.66,125.34]]){
+ if(!boundary(x,z))throw Error('Missing obstacle '+[x,z])
+}
+walk('bridgeTurn','bridgewalk',279,siteY(146.45),383,siteY(146.45))
+walk('lawnWalk','bridgewalk',384,siteY(145.53),1380,siteY(145.53))
+walk('fieldClearance','stageexit',301,siteY(97.65),1572,siteY(97.65))
+walk('bridgeReturn','arrivalhall',279,1166,279,siteY(150))
+for(const [j,[a,b]] of cad56.gates.entries())walk('D'+(j+1),'corridor',(a+b)/2,689,(a+b)/2,631)
+for(const [j,[a,b]] of cad56.field.entries())walk('field'+j,'banquet',(a+b)/2,204,(a+b)/2,108)
+for(const [k,...row] of [
+ ['stageexit',430,188,136,188],['stageoutside',136,188,418,188],
+ ['serviceexit',1643,569,1801,569],['riverside',1801,569,1640,569],
+ ['kitchen',1674,825,1674,569],['washprep',1667,607,1667,327],
+ ['corridor',219,693,1601,693],['privatelane',442,753,878,753],
+ ['arrivalhall',279,1175,897,1175],['sidehall',894,1288,894,1079],
+ ['woodbay',1161,883,1266,883],['mainentry',884,1045,884,299],
+ ['bridgewalk',279,1400,279,1174],['private4',472,751,472,829],
+ ['private3',654,751,654,839],['private2',810,751,810,840]])walk(k,k,...row)
+for(const [k,...row] of [['cold',1482,1015,1482,1154],['cooler',1500,1094,1667,1094],
+ ['wc1',1435,891,1435,767],['wc2',1181,767,1294,767],['wc3',647,811,571,811],['wc4',808,811,731,811],
+ ['men',241,692,241,807],['women',241,692,241,569],['store',451,755,375,755],['front',280,1122,206,1122]])walk(k,'kitchen',...row)
+for(let g of world.children)if(g.name==='宴席试排 · round50'){
+ const e=g.instanceMatrix.array
+ for(let i=0;i<g.count;i++)if(e[i*16+13]>1.16&&e[i*16+13]<1.21&&e[i*16]>.7)out.tables.push([+e[i*16].toFixed(4),+e[i*16+10].toFixed(4)])
+}
+out.solid=[[498,725],[958,725],[1217,801],[1374,788],[1587,602],[1462,1188],[288,408],[243,1191],[847,1030],[1545,1177]].map(([x,y])=>boundary(X(x),Z(y)))
+
+// Walk from the hot kitchen to the river without resetting at the turn.
+roomView50('kitchen')
+start(X(1674),Z(828))
+for(let i=0;i<150&&pos()[1]>Z(569);i++)drive('w',0,5)
+for(let i=0;i<95&&pos()[0]<X(1792);i++)drive('w',-Math.PI/2,5)
+out.paths.cookToCanopy=[pos()[0]>X(1790),pos(),+(eye.y-floor55(...pos())).toFixed(3)]
+for(const [a,b] of cad56.gates){
+ const x=X((a+b)/2),blocked=[]
+ for(let z=Z(644);z<Z(678);z+=.06)if(boundary(x,z))blocked.push(blockers(x,z))
+ out.probes.push([a,blocked])
+}
+roomView50('bridgewalk')
+const entry=entrances().find(d=>d.name==='廊桥 · 室内入口')
+if(!entry||entry.kind!=='roll'||entry.g.children[0].children.at(-1).count!==7)throw Error('Bridge strips')
+walk('deskApproach','reception',426,1187,283,1187)
+walk('publicAisle','publicWC',246,777,246,977)
+walk('coldShelf','coldRoom',1578,1094,1710,1094)
+walk('washAisle','washStation',1669,777,1669,551)
+roomView50('stageexit')
+return out
+}
