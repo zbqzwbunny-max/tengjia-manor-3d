@@ -1,11 +1,35 @@
 // Chat layout, 1920 x 1360. Use one scale in both directions after normalizeSite8.
-// 28 px/m is a working estimate from the four 1200 mm openings, not a survey.
+// Retain 28 px/m only for existing scene registration, never as a door measurement.
 const cad56=(()=>{
  // In the road-side view, screen right is +Z (toward the lawn).
  // Register both wings together to the near coping of the fish pond.
  const pondStart=143.54, front=pondStart-.19
  const ppm=28, px=p=>60+(p-279)/(.8*ppm),pz=p=>front+(p-1246)/(.9*ppm)
- const gates=[[588,621],[848,921],[989,1023],[1188,1221],[1335,1368]]
+ // V68. Use the sketch for order and approximate axes only. Clear dimensions
+ // in metres, rounded to 0.1 m from the photographs (tests/gates68.cjs).
+ // One provisional reference height, never a surveyed dimension.
+ const gateHeight=2.20
+ const gateProfiles=[
+  {axis:604.5,ratio:1.23,source:'0797'},
+  {axis:884,ratio:1.27,source:'0826 / 0901'},
+  {axis:0,ratio:.81,source:'0854 / 0796 / 0833'},
+  {axis:1204.5,ratio:.81,source:'暂按 D3',provisional:true},
+  {axis:1351.5,ratio:1.0,source:'0857 · 下缘不全'}
+ ]
+ for(const profile of gateProfiles)profile.width=Math.round(profile.ratio*gateHeight*10)/10
+ // 0796, 0833: the wall between the D2 and D3 jambs is about one opening high.
+ const gap23=gateHeight*1.06
+ gateProfiles[2].axis=gateProfiles[1].axis+ppm*(gap23+(gateProfiles[1].width+gateProfiles[2].width)/2)
+ const span=(axis,metres)=>[axis-metres*ppm/2,axis+metres*ppm/2]
+ // Modelled guide lips take 10 mm on each side. The raised rail hangs 40.5 mm below head.
+ const gates=gateProfiles.map(g=>span(g.axis,g.width+.02))
+ const shutterHead=gateHeight+.0405
+ const gateWalls=gates.map(([a],i)=>[i?gates[i-1][1]:288,a]).concat([[gates[4][1],1587]])
+ // 0761 / 0826: the central grille opening is narrower than D2. Reserve
+ // the space for both folded leaves, including the thickness at their pivots.
+ const grille=span(gateProfiles[1].axis,.8*gateHeight+.09)
+ const grilleWindows=[[419,grille[0]],[grille[1],1217]]
+ const grilleHead=gateHeight+.04
  const field=[[425,494],[777,852],[1194,1269]]
  function zoneAt(x,z){
   if(x<px(181)||x>px(1752)||z<pz(154)||z>pz(1246))return ''
@@ -14,5 +38,5 @@ const cad56=(()=>{
  // IMG 0771–0773 and 0904. Estimated axes on the 1099 floor seam.
  // Centre pier aligns with the timber bay. Keep the lawn door at 894 clear.
  const posts=[935,1076,1217,1358,1448].map(p=>[p,1099])
- return {px,pz,front,pondStart,ppm,zoneAt,gates,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
+ return {px,pz,front,pondStart,ppm,zoneAt,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
 })()

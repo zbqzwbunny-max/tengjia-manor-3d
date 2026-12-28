@@ -178,7 +178,7 @@ zone='白顶内景'
  }
  // 0761, 0795, 0809, 0854. Stone reveals, overhead services and a dark kick plate.
  zone='中廊内景'
- for(let [a,b] of [[419,855],[913,1217]]){
+ for(let [a,b] of cad56.grilleWindows){
   const w=X(b)-X(a),x=X((a+b)/2)
   for(let y of [.59,.974,3.41])B(x,y,Z(722),w,.098,.169,'#ac9372',0,'stone50')
   B(x,.515,Z(721),w,.148,.107,'#574e43')
@@ -318,7 +318,7 @@ zone='白顶内景'
  B(X(894),3.817,front-.146,3.516,.397,.096,'#9d261b')
  textSign('滕家庄园欢迎您',X(894),3.816,front-.205,3.185,.307,'#f9cf86',PI)
  // IMG 0925, 0928. The stone strips run across the two lobby doorways.
- B(X(884),.442,Z(728),X(913)-X(855),.012,.283,'#934e32',0,'stone50')
+ B(X(884),.442,Z(728),X(cad56.grille[1])-X(cad56.grille[0]),.012,.283,'#934e32',0,'stone50')
  B(X(848),.442,Z(753),.299,.012,Z(781)-Z(725),'#934e32',0,'stone50')
  // 0717 and 0753–0760: high bathroom lights, fan-shaped plaques on the aisle.
  for(let p of [529,689]){

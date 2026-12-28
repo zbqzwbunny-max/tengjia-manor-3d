@@ -1,20 +1,21 @@
 zone='中廊内景'
 rect61(181,1462,661,725,.41,.433,'#b4b4af','stone50')
 h61(661,181,288,[[221,262,'女厕']],...metal61)
-h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),'roll',2.45]),...metal61)
+h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),'roll',cad56.shutterHead]),...metal61)
 h61(725,181,419,[[221,262,'男厕']],...stone61)
 h61(725,1217,1462,[],...stone61)
 // IMG 0717, 0761, 0795, 0809, 0854: fixed lights on a stone base, single lattice entrance.
-for(const [a,b] of [[419,855],[913,1217]])glass61(a,b,725,.99,3.46,oak)
-portal('格栅门 · 左侧大厅',xx61(884),.435,zz61(725),xx61(913)-xx61(855),2.29,'glass',PI)
+for(const [a,b] of cad56.grilleWindows)glass61(a,b,725,.99,3.46,oak)
+const [gl68,gr68]=cad56.grille,lintel68=.435+cad56.grilleHead
+portal('格栅门 · 左侧大厅',cad56.center,.435,zz61(725),xx61(gr68)-xx61(gl68),cad56.grilleHead,'glass',PI)
 // 0761 / 0826. Three transom lights above the lattice doorway. Bronze
 // framed returns take the two leaves when folded against the hall wall.
-for(const [a,b] of [[828,855],[855,913],[913,940]]){
- rect61(a,b,724,726,2.808,3.46,'#af9b7d','glass50')
- for(const p of [a,b])rect61(p-.88,p+.88,723,727,2.755,3.46,'#735033','oak50')
+for(const [a,b] of [[gl68-27,gl68],[gl68,gr68],[gr68,gr68+27]]){
+ rect61(a,b,724,726,lintel68+.09,3.46,'#af9b7d','glass50')
+ for(const p of [a,b])rect61(p-.88,p+.88,723,727,lintel68+.04,3.46,'#735033','oak50')
  for(let k=a+2;k<b-2;k+=3.4)for(let s of [-1,1])
-  stick(xx61(k),2.807,zz61(725),xx61(k+s*2),3.428,zz61(725),.009,'#ba985d')
- rect61(a,b,723,727,2.714,2.818,'#714729','oak50')
+  stick(xx61(k),lintel68+.09,zz61(725),xx61(k+s*2),3.428,zz61(725),.009,'#ba985d')
+ rect61(a,b,723,727,lintel68-.01,lintel68+.1,'#714729','oak50')
  rect61(a,b,723,727,3.421,3.46,'#714729','oak50')
 }
 mode='roof'
@@ -27,20 +28,21 @@ for(let p=221;p<1462;p+=78){
 mode='main'
 // Corridor side: graphite ribbed metal over a continuous grey skirting.
 // Numeric labels belong to the plan overlay only.
-for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,1587]]){
+for(const [a,b] of cad56.gateWalls){
  for(let i=a+6;i<b-4;i+=9)B(xx61(i),2.344,zz61(664.2),.021,2.66,.024,'#61656b')
  rect61(a,b,664,664.6,.44,1.033,'#8e8985')
  rect61(a,b,664.6,665,.44,.494,'#645f5c')
 }
 // 0795, 0810, 0856, 0901. Circular wall placards between shutters.
-for(const [p,label,garden] of [[687,'千人宴会厅',false],[781,'户外草坪婚礼',true],[954,'户外草坪婚礼',true],[1078,'团建',true],[1158,'千人宴会厅',false]]){
+for(const [p,label,garden] of [[687,'千人宴会厅',false],[781,'户外草坪婚礼',true],[(cad56.gates[1][1]+cad56.gates[2][0])*.5,'户外草坪婚礼',true],[1085,'团建',true],[1150,'千人宴会厅',false]]){
  roundSign67(xx61(p),zz61(665.1),label,garden)
 }
 // Exposed vertical drain and service conduit at the D3 jamb (0854, 0899).
-C(xx61(1027),2.005,zz61(667),.061,3.144,'#dedbd2')
-stick(xx61(1027),3.364,zz61(667),xx61(1027),3.364,zz61(717),.055,'#dedbd2')
-for(const p of [997,1046]){
- const z=zz61(p===997?677:705)
+const drain68=cad56.gates[2][1]+4
+C(xx61(drain68),2.005,zz61(667),.061,3.144,'#dedbd2')
+stick(xx61(drain68),3.364,zz61(667),xx61(drain68),3.364,zz61(717),.055,'#dedbd2')
+for(const [p,q] of [[drain68-30,677],[drain68+19,705]]){
+ const z=zz61(q)
  B(xx61(p),.435,z,.502,.006,.47,'#77746d',0,'inox56')
  for(let j=0;j<10;j++)B(xx61(p),.44,z-.203+j*.045,.471,.004,.009,'#aaa69c')
 }

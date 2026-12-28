@@ -30,6 +30,13 @@ with sync_playwright() as p:
         page.wait_for_function('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
         page.wait_for_timeout(550)
         page.screenshot(path=str(out/(key+'.jpg')),quality=90,timeout=60000)
+        if re.fullmatch('gate[1-5]',key):
+            page.click('#front68')
+            page.wait_for_function("()=>document.querySelector('#front68').getAttribute('aria-pressed')==='true'")
+            page.wait_for_function('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
+            page.screenshot(path=str(out/(key+'-front.jpg')),quality=93,timeout=60000)
+            page.click('#front68')
+            assert page.locator('#front68').get_attribute('aria-pressed')=='false'
         if key.startswith('gate') or key in ['bridgewalk','windowPiers','private3','landscape4','hearth3','hearth2','reception','publicWC','ladiesWC','roadcorner','pondcorner','corridor','kitchen','riverside','riverEave']:
             page.keyboard.press('p')
             page.wait_for_function("()=>{let i=document.querySelector('#ref56 img');return i.complete&&i.naturalWidth>0&&!i.hidden}",timeout=15000)

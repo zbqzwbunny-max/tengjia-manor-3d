@@ -51,13 +51,32 @@ for(const [i,d] of gates67.entries()){
  test(d.g.children.filter(m=>m.name==='厅内金色布帘').length===2,'curtain')
  test(!!d.g.getObjectByName('宴会厅画面')===[0,2,4].includes(i),'unverified print')
  d.lock=false;settle67()
+ test(d.t===0&&d.g.clearance68<.003,'failed to close')
+ // The rising leaf should not allow the walker through at forehead height.
+ d.lock=true
+ for(let n=0;n<16;n++)moveThroughDoors(.05,null)
+ test(d.g.clearance68>1.45&&d.g.clearance68<1.9,'partial lift')
+ start(X(p),Z(667));drive('w',0,5)
+ test(pos()[1]>Z(665),'partial shutter entered')
+ d.lock=false
+ start(X(p),Z(689));settle67()
  test(d.t===0,'failed to close')
  start(X(p),Z(689));drive('w',0,90)
  test(pos()[1]>Z(661),'closed gate pass-through')
  start(X(p),Z(634));drive('w',Math.PI,90)
  test(pos()[1]<Z(661),'closed gate reverse pass-through')
  d.lock=true;settle67()
- test(d.t===1&&d.g.getObjectByName('卷帘底梁').position.y>2.32,'failed to lift')
+ const rail=d.g.getObjectByName('卷帘底梁')
+ test(d.t===1&&Math.abs(rail.position.y-rail.geometry.parameters.height/2-cad56.gateHeight)<.001,'wrong raised clearance')
+ const measured=d.g.getWorldScale(eye.clone()).x*d.width-.02
+ test(Math.abs(measured-cad56.gateProfiles[i].width)<.001,'wrong clear width')
+ for(const side of [-1,1]){
+  const edge=p+side*(measured*.5-.30)*cad56.ppm
+  for(const q of [657,661,665])test(!boundary(X(edge),Z(q)),'obstructed clear width')
+  test(boundary(X(p+side*(measured*.5+.19)*cad56.ppm),Z(661)),'missing jamb wall')
+  walk('edgeD'+(i+1)+(side<0?'Left':'Right'),'gate'+(i+1),edge,689,edge,631)
+ }
+ start(X(p),Z(634))
  drive('w',Math.PI,55)
  test(pos()[1]>Z(661),'open gate blocked')
  d.lock=null

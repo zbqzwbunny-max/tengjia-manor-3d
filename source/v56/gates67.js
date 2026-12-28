@@ -128,6 +128,7 @@ function hallGate67(frame,x,y,z,w,h,index){
  frame.setLift67=f=>{
   const lift=f*(h-.042)
   rail.position.y=lift+.026
+  frame.clearance68=rail.position.y-rail.geometry.parameters.height*.5
   for(const [mesh,src] of parts){
    const attr=mesh.geometry.attributes.position
    for(let j=1;j<src.length;j+=3)attr.array[j]=Math.min(h,src[j]+lift)

@@ -49,11 +49,12 @@ for(let p of [384,455]){
 for(let i=0;i<2;i++)B(xx61(1174+i*8),.537+i*.106,zz61(419.5),.37,.21+i*.21,2.78,'#504847')
 // 0811/0819/0829/0833. The metal partition is behind the champagne
 // drapery. Keep all five door leaves clear, including the upper valances.
-for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,1587]]){
+for(const [a,b] of cad56.gateWalls){
  curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),6.22,'#d6b281',PI)
 }
+const curtainBase68=.435+cad56.shutterHead
 for(const [a,b] of cad56.gates)
- curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.751,'#d6b281',PI,2.903)
+ curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),6.654-curtainBase68,'#d6b281',PI,curtainBase68)
 // 0819/0823. Commercial floor units, wide black top outlet and twin returns.
 function cabinet66(p,z,angle){
  at(xx61(p),.439,zz61(z),angle,()=>{

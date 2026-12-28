@@ -566,6 +566,11 @@ body.indoor50> :not(#indoorTools50,#stage,#wait,#joy,#doorHud,style,script,dialo
 #ref56 button{background:var(--soft);width:32px;height:30px;border-radius:8px;font-size:19px}
 @media(max-width:960px){#ref56{top:72px;width:min(76vw,340px)}}
 #head50{top:max(12px,env(safe-area-inset-top));left:12px}
+#front68[hidden]{display:none!important}
+@media(max-width:560px){
+ #head50:has(#front68:not([hidden])){max-width:calc(100vw - 12px);flex-wrap:wrap}
+ #head50:has(#front68:not([hidden])) #note50{order:3;flex-basis:100%;padding:2px 6px;font-size:12px}
+}
 #foot50{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
 #note50{color:var(--muted);font-size:14px;padding:0 9px}
 #indoorTools50 :is(#head50,#foot50) :is(button,select){background:var(--soft);border-radius:10px;height:38px;padding:0 13px}
@@ -5791,7 +5796,20 @@ let yaw=0,pitch=0,eye=V(),drag=null
 // Walking camera: body height 1.75 m, estimated eye offset from crown 0.12 m.
 // Only horizontal coordinates use the historical site grid. Y is already metres.
 const adultEye55=1.75-.12
+let gateFront68=false
 function walkProjection55(){
+ if(gateFront68){
+  // Perspective shift, not pitch. Keep the camera level at the same setback for all gates.
+  const span=Math.max(3.83,3.48/cam.aspect)
+  const distance=(712-661)/cad56.ppm-.9*.135
+  const fov=360/Math.PI*Math.atan(.5*span/distance)
+  if(!cam.view?.enabled||cam.view.fullWidth!==W||cam.view.fullHeight!==H||Math.abs(cam.fov-fov)>.0001){
+   cam.fov=fov
+   cam.setViewOffset(W,H,0,H*(adultEye55-1.20)/span,W,H)
+   dirty=true
+  }
+  return
+ }
  const vfov=/^gate[1-5]$/.test(room50)?68:Math.max(44,Math.min(68,360/Math.PI*Math.atan(Math.tan(40*Math.PI/180)/cam.aspect)))
  if(Math.abs(cam.fov-vfov)>1e-6){cam.fov=vfov;cam.updateProjectionMatrix();dirty=true}
 }
@@ -5839,7 +5857,7 @@ if(i===3)pos=[57.68,211.56,.038];if(i===1)pos=[48.1,271,0];if(custom)pos=[contro
 closePanel(false);rotate(false);mark(i);flight=null;walking=true;setWalk8();controls.enabled=false
 document.body.classList.add('walking');eye.set(pos[0],1.8,pos[1]);safeStand();yaw=pos[2];pitch=0;stand55(0);scene.background=null;scene.fog=skyFog;floor.visible=false;dirty=true;if(innerWidth>975&&innerHeight>580)toast('拖动看四周 · WASD 移动 · Shift 加速 · Esc 退出')}
 let preview8=false;function walkProps8(z,v){preview8=true;for(let g of world.children)if(g.userData.zone===z)g.visible=v;shadow()}
-function stopWalk(){if(document.body.classList.contains("riding15"))end15();$('plantHud9').hidden=true;if(preview8){preview8=false;applyBase()}wx.track=false;stopStick();stopTour();walking=false;keys={};drag=null;scene.background?.dispose?.();scene.background=scene.fog=null;floor.visible=true;cam.fov=38;controls.enabled=true;document.body.classList.remove('walking');controls.target.copy(eye).add(V(-Math.sin(yaw)*9,0,-Math.cos(yaw)*9));cam.position.copy(eye);cam.updateProjectionMatrix();dirty=true}
+function stopWalk(){if(gateFront68){gateFront68=false;cam.clearViewOffset()}if(document.body.classList.contains("riding15"))end15();$('plantHud9').hidden=true;if(preview8){preview8=false;applyBase()}wx.track=false;stopStick();stopTour();walking=false;keys={};drag=null;scene.background?.dispose?.();scene.background=scene.fog=null;floor.visible=true;cam.fov=38;controls.enabled=true;document.body.classList.remove('walking');controls.target.copy(eye).add(V(-Math.sin(yaw)*9,0,-Math.cos(yaw)*9));cam.position.copy(eye);cam.updateProjectionMatrix();dirty=true}
 // Walk boundaries in the same local coordinate system used to generate the batches.
 const walkGrid=new Map(), localXZ=(x,z)=>[(x-9.68)/.8,(z-24.9)/.9]
 function indexWalk(){
@@ -7951,7 +7969,9 @@ function moveThroughDoors(dt,prior){
  else for(let wing of g.children)if(d.kind==='roll'){wing.position.y=d.height*eased;wing.scale.y=Math.max(.002,1-eased)}else wing.rotation.y=-wing.userData.hinge*eased*(d.grille67?3.075:1.54)
  dirty=true;doorDirty=true
  }
- if(walking&&prior&&facing&&nearDist<1.5&&Math.abs(p.x)<d.width*.5+.05&&eased<(d.kind==='roll'?.69:.79)){
+ // Check actual head clearance rather than a constant fraction of the old 2.45 m leaf.
+ const blocked68=d.gate67?g.clearance68<1.90:eased<(d.kind==='roll'?.69:.79)
+ if(walking&&prior&&facing&&nearDist<1.5&&Math.abs(p.x)<d.width*.5+.05&&blocked68){
  let prev=g.worldToLocal(prior.clone()),side=Math.sign(prev.z)||1
  if(prev.z*p.z<=0||Math.abs(p.z)<.21&&Math.abs(p.z)<Math.abs(prev.z)){
  p.z=side*Math.min(.23,Math.max(.05,Math.abs(prev.z)));let q=g.localToWorld(p);eye.x=q.x;eye.z=q.z
@@ -12572,6 +12592,10 @@ document.body.append(nav44)
 
 // All presets address the same building mesh in the live park. Top view uses the orientation of the hand-marked plan.
 const view61=(label,x,y,u,v,p=.025)=>[label,cad56.px(x),cad56.pz(y),cad56.px(u),cad56.pz(v),p]
+function gateNote68(i){
+ const g=cad56.gateProfiles[i]
+ return 'D'+(i+1)+' · '+(g.provisional?'暂按 D3 估算':'估算净宽 × 高')+' '+g.width.toFixed(1)+' × '+cad56.gateHeight.toFixed(1)+' m · E 开关门'
+}
 const rooms50={
  inside:['双厅俯视'],bridgewalk:['廊桥入口',60,149.12,60,cad56.front,-.041],
  roadcorner:['主路 · 木窗长椅',46.69,149.14,53.74,139.33,.065],
@@ -12663,7 +12687,7 @@ function place50(){
  else travel(V(56.32,1.2,182.2),Math.max(66,82/cam.aspect),.416,.176,0)
  dirty=true
 }
-function roomView50(key){
+function roomView50(key,front=false){
  if(!Object.hasOwn(rooms50,key))return
  if(!room50){
   if(in10)exit10()
@@ -12681,9 +12705,18 @@ function roomView50(key){
  plan.off=['宴席试排','活动棚试排'].slice(tables50?1:0)
  applyBase();meshes.forEach(m=>m.visible=false)
  const isPlan=key==='inside',out=key==='fishbridge'
- const [name,x,z,tx,tz,p]=rooms50[key]
+ let [name,x,z,tx,tz,p]=rooms50[key]
+ const gate=/^gate([1-5])$/.exec(key)
+ gateFront68=!!gate&&front===true
+ $('front68').hidden=!gate
+ $('front68').textContent=gateFront68?'返回斜视':'正视门洞'
+ $('front68').setAttribute('aria-pressed',String(gateFront68))
+ if(gateFront68){
+  x=tx=cad56.px(cad56.gateProfiles[Number(gate[1])-1].axis)
+  z=cad56.pz(712);tz=cad56.pz(661);p=0
+ }
  $('select50').value=key
- $('note50').textContent=isPlan?'新版分区草图 · 宴会桌 Ø1.60 m · 外框待复测':key==='gate4'?'D4 · 白色卷帘 · 图案待核 · E 开关门':/^gate[1-5]$/.test(key)?'白色卷帘 · E 开关门 · P 实景对照':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
+ $('note50').textContent=isPlan?'示意布局 · 门宽按照片估算 · 外框待复测':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
  $('table50').hidden=!(isPlan||key==='banquet'||key==='reversehall')
  $('table50').textContent=tables50?'收起试排':'宴席试排'
  $('table50').setAttribute('aria-pressed',String(tables50))
@@ -12716,11 +12749,12 @@ function install50(){
  dock.insertBefore(btn,$('foot11'))
  btn.onclick=()=>{dismiss43();roomView50('inside')}
  const el=document.createElement('div');el.id='indoorTools50'
- el.innerHTML='<div id="labels50"></div><div id="head50"><button id="home50">返回全园</button><span id="note50"></span></div><div id="foot50"><button id="return50"></button><select id="select50" aria-label="切换室内位置"></select><button id="table50"></button></div>'
+ el.innerHTML='<div id="labels50"></div><div id="head50"><button id="home50">返回全园</button><span id="note50"></span><button id="front68" hidden>正视门洞</button></div><div id="foot50"><button id="return50"></button><select id="select50" aria-label="切换室内位置"></select><button id="table50"></button></div>'
  document.body.append(el)
  comparePhoto56()
  for(let [k,v] of Object.entries(rooms50))$('select50').add(new Option(v[0],k))
- $('select50').onchange=e=>{e.target.blur();roomView50(e.target.value)}
+ $('select50').onchange=e=>{e.target.blur();roomView50(e.target.value,gateFront68)}
+ $('front68').onclick=()=>{roomView50(room50,!gateFront68);$('front68').blur()}
  $('home50').onclick=()=>close50()
  $('return50').onclick=()=>{
   if(room50==='inside'){

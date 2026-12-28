@@ -75,6 +75,18 @@ with sync_playwright() as p:
    page.wait_for_function("([i,state])=>audit56.entrances().some(d=>d.gate67===i&&d.lock===state&&d.t===Number(state))",arg=[i,state],timeout=12000)
   page.click('#doorMode')
  print('Five shutter HUD targets, E open/close and automatic reset passed',flush=True)
+ page.click('#front68')
+ for i in range(1,6):
+  page.select_option('#select50','gate'+str(i))
+  assert page.evaluate("""i=>{
+    const {cad56,eye,cam,localXZ}=audit56
+    const [u,v]=localXZ(eye.x,eye.z),g=cad56.gateProfiles[i-1]
+    return Math.abs(u-cad56.px(g.axis))<.01&&Math.abs(v-cad56.pz(712))<.01&&cam.view?.enabled&&
+      Math.abs(cam.rotation.x)<.001&&Math.abs(cam.rotation.y)<.001
+  }""", i),i
+ page.select_option('#select50','corridor')
+ assert page.evaluate("!audit56.cam.view?.enabled")
+ print('Five level front views and camera reset passed',flush=True)
  page.select_option('#select50','serviceexit')
  print("E control",page.locator("#doorHud").is_visible(),flush=True)
  page.keyboard.press('e')
