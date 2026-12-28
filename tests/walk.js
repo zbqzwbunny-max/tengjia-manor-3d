@@ -83,6 +83,14 @@ for(const [i,d] of gates67.entries()){
  start(X(p),Z(693));settle67()
 }
 walk('row67','gateRow',465,692,1420,692)
+walk('return69','passageWest',1420,692,325,692)
+for(const x of [603,773,942,1100,1263]){
+ const {left,right}=cad56.passage
+ for(const q of [left+10,right-10])
+  if(boundary(X(x),Z(q)))throw Error('Passage narrowed '+[x,q])
+ for(const q of [662,725])
+  if(!boundary(X(x),Z(q)))throw Error('Wall missing '+[x,q])
+}
 if(gates67.some((d,i)=>i!==1&&d.t!==0))throw Error('Side walk triggered a shutter')
 for(const [i,[a,b]] of cad56.gates.entries()){
  const x=(a+b)/2

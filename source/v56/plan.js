@@ -9,17 +9,27 @@ const cad56=(()=>{
  // in metres, rounded to 0.1 m from the photographs (tests/gates68.cjs).
  // One provisional reference height, never a surveyed dimension.
  const gateHeight=2.20
+ // V69. Floor to panel, not the unknown storey height. Millimetre offsets
+ // below are model allowances. Only the central D2 / grille axis is fixed.
+ const passage={floor:.433,width:1.90,ceiling:2.95,beam:2.84,pipe:2.62,
+  dado:.80,sill:.43,windowTop:2.72,left:665,front:709}
+ passage.right=passage.left+passage.width*ppm
+ passage.middle=(passage.left+passage.right)/2
  const gateProfiles=[
-  {axis:604.5,ratio:1.23,source:'0797'},
+  {ratio:1.23,source:'0797'},
   {axis:884,ratio:1.27,source:'0826 / 0901'},
-  {axis:0,ratio:.81,source:'0854 / 0796 / 0833'},
-  {axis:1204.5,ratio:.81,source:'暂按 D3',provisional:true},
-  {axis:1351.5,ratio:1.0,source:'0857 · 下缘不全'}
+  {ratio:.81,source:'0854 / 0796 / 0833'},
+  {ratio:.81,source:'暂按 D3',provisional:true},
+  {ratio:1.0,source:'0857 · 下缘不全'}
  ]
  for(const profile of gateProfiles)profile.width=Math.round(profile.ratio*gateHeight*10)/10
- // 0796, 0833: the wall between the D2 and D3 jambs is about one opening high.
- const gap23=gateHeight*1.06
- gateProfiles[2].axis=gateProfiles[1].axis+ppm*(gap23+(gateProfiles[1].width+gateProfiles[2].width)/2)
+ // Projected spans in tests/passage69.cjs. D4 is retained but cannot be
+ // located independently. Split the D3–D5 remainder around the opening.
+ const gap34=(9.2-gateProfiles[3].width)/2
+ passage.gaps=[10,gateHeight*1.06,gap34,gap34]
+ passage.pitch=passage.gaps.map((gap,i)=>gap+(gateProfiles[i].width+gateProfiles[i+1].width)/2)
+ gateProfiles[0].axis=gateProfiles[1].axis-ppm*passage.pitch[0]
+ for(let i=2;i<5;i++)gateProfiles[i].axis=gateProfiles[i-1].axis+ppm*passage.pitch[i-1]
  const span=(axis,metres)=>[axis-metres*ppm/2,axis+metres*ppm/2]
  // Modelled guide lips take 10 mm on each side. The raised rail hangs 40.5 mm below head.
  const gates=gateProfiles.map(g=>span(g.axis,g.width+.02))
@@ -38,5 +48,5 @@ const cad56=(()=>{
  // IMG 0771–0773 and 0904. Estimated axes on the 1099 floor seam.
  // Centre pier aligns with the timber bay. Keep the lawn door at 894 clear.
  const posts=[935,1076,1217,1358,1448].map(p=>[p,1099])
- return {px,pz,front,pondStart,ppm,zoneAt,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
+ return {px,pz,front,pondStart,ppm,zoneAt,passage,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
 })()

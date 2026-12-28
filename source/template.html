@@ -567,6 +567,17 @@ body.indoor50> :not(#indoorTools50,#stage,#wait,#joy,#doorHud,style,script,dialo
 @media(max-width:960px){#ref56{top:72px;width:min(76vw,340px)}}
 #head50{top:max(12px,env(safe-area-inset-top));left:12px}
 #front68[hidden]{display:none!important}
+#sizes69{position:absolute;top:calc(100% + 6px);left:0;background:#fffcf5fa;color:#3d352e;border-radius:13px;padding:15px;box-sizing:border-box;width:min(314px,94vw);max-height:58vh;overflow:auto;white-space:normal;font:14px/1.6 system-ui;box-shadow:0 6px 22px #311c1424}
+#sizes69 p{margin:6px 0}
+#sizes69 p:last-child{font-size:12px;color:#715f50;margin-bottom:0}
+#sizes69 table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#sizes69 :is(th,td){text-align:right;border-bottom:1px solid #ded5ca;padding:3px}
+#sizes69 :is(th,td):first-child{text-align:left}
+#sizes69 th{background:#efe9df}
+@media(max-width:770px){
+ #head50:has(#measure69:not([hidden])){max-width:calc(100vw - 12px);flex-wrap:wrap}
+ #head50:has(#measure69:not([hidden])) #note50{order:3;flex-basis:100%;padding:2px 6px;font-size:12px}
+}
 @media(max-width:560px){
  #head50:has(#front68:not([hidden])){max-width:calc(100vw - 12px);flex-wrap:wrap}
  #head50:has(#front68:not([hidden])) #note50{order:3;flex-basis:100%;padding:2px 6px;font-size:12px}
@@ -5494,7 +5505,7 @@ function engine41(canvas,mini=false){
       const k=(24.9+.9*cad56.pz(725)-eye.z)/dz50
       if(k>0&&k*d<1){
        const X=(eye.x+(aim[0]*sx+v1)*k-9.68)/.8,Y=eye.y+(aim[1]*sx+v2)*k
-       if(Y>1&&Y<3.46&&(X>cad56.px(419)&&X<cad56.px(855)||X>cad56.px(913)&&X<cad56.px(1217))){
+       if(Y>cad56.passage.floor+cad56.passage.sill&&Y<cad56.passage.floor+cad56.passage.windowTop&&(X>cad56.px(419)&&X<cad56.px(cad56.grille[0])||X>cad56.px(cad56.grille[1])&&X<cad56.px(1217))){
         const reflect=.13+.26*(1-Math.min(1,Math.abs(dz50)))
         r+=(109-r)*reflect;g+=(153-g)*reflect;b+=(166-b)*reflect
         glaze+=16*Math.pow(.5+.5*Math.cos(X*2.2-Y*.4),12)+26*Math.pow(.5+.5*Math.cos(Y*3.88),14)
@@ -5801,7 +5812,7 @@ function walkProjection55(){
  if(gateFront68){
   // Perspective shift, not pitch. Keep the camera level at the same setback for all gates.
   const span=Math.max(3.83,3.48/cam.aspect)
-  const distance=(712-661)/cad56.ppm-.9*.135
+  const distance=(cad56.passage.front-661)/cad56.ppm-.9*.135
   const fov=360/Math.PI*Math.atan(.5*span/distance)
   if(!cam.view?.enabled||cam.view.fullWidth!==W||cam.view.fullHeight!==H||Math.abs(cam.fov-fov)>.0001){
    cam.fov=fov
@@ -12596,6 +12607,15 @@ function gateNote68(i){
  const g=cad56.gateProfiles[i]
  return 'D'+(i+1)+' · '+(g.provisional?'暂按 D3 估算':'估算净宽 × 高')+' '+g.width.toFixed(1)+' × '+cad56.gateHeight.toFixed(1)+' m · E 开关门'
 }
+function passageNotes69(){
+ const p=cad56.passage
+ const rows=p.gaps.map((g,i)=>`<tr><td>D${i+1} – D${i+2}</td><td>${g.toFixed(1)}</td><td>${p.pitch[i].toFixed(1)}</td></tr>`).join('')
+ return `<strong>中廊 · 照片估算（米）</strong>
+ <p>墙面间净宽 ${p.width.toFixed(1)}　地面到顶板 ${p.ceiling}<br>梁底 ${p.beam}　横管底 ${p.pipe}<br>墙裙高 ${p.dado}　窗台高 ${p.sill}</p>
+ <table><thead><tr><th>相邻门</th><th>边到边</th><th>中心距</th></tr></thead><tbody>${rows}</tbody></table>
+ <p>从卫生间往厨房数。按卷帘净高约 ${cad56.gateHeight} 米推算。D4 位置暂取两侧等间隔。局部管线、灯具及标牌另占空间。结构层高待测。</p>`
+}
+const gateView69=(i,label,offset,aim,p)=>view61(label,cad56.gateProfiles[i].axis+offset,cad56.passage.front,cad56.gateProfiles[i].axis+aim,661,p)
 const rooms50={
  inside:['双厅俯视'],bridgewalk:['廊桥入口',60,149.12,60,cad56.front,-.041],
  roadcorner:['主路 · 木窗长椅',46.69,149.14,53.74,139.33,.065],
@@ -12632,13 +12652,16 @@ const rooms50={
  stageexit:view61('深色舞台出口',331,188,153,188,-.02),
  stageoutside:view61('主路回看舞台',124,188,422,188,-.02),
  woodbay:view61('一号包厢',1184,958,1459,956,.062),
- gate1:view61('D1 · 卫生间侧卷帘',659,710,611,661,-.081),
- gate2:view61('D2 · 主通口',824,712,867,661,-.053),
- gate3:view61('D3 · 宴会厅卷帘',949,713,998,661,-.086),
- gate4:view61('D4 · 宴会厅卷帘',1146,712,1198,661,-.092),
- gate5:view61('D5 · 厨房侧卷帘',1295,713,1345,661,-.086),
+ gate1:gateView69(0,'D1 · 卫生间侧卷帘',54,6,-.081),
+ gate2:gateView69(1,'D2 · 主通口',-46,-12,-.053),
+ gate3:gateView69(2,'D3 · 宴会厅卷帘',-61,-15,-.086),
+ gate4:gateView69(3,'D4 · 宴会厅卷帘',-57,-7,-.092),
+ gate5:gateView69(4,'D5 · 厨房侧卷帘',-56,-6,-.086),
  gateInside:view61('D2 · 厅内看格栅门',884,518,884,740,.035),
  gateRow:view61('中廊 · 朝厨房',843,694,1289,675,.021),
+ passageWest:view61('中廊 · 朝卫生间',879,695,440,690,-.045),
+ passageEast:view61('中廊 · 明管及窗套',986,691,1391,696,.043),
+ passageEnd:view61('中廊 · 厨房入口',1278,691,1450,686,.06),
  mainentry:view61('格栅门与 D2',884,804,884,594),
  fishbridge:['廊桥与金鱼池']
 }
@@ -12708,15 +12731,19 @@ function roomView50(key,front=false){
  let [name,x,z,tx,tz,p]=rooms50[key]
  const gate=/^gate([1-5])$/.exec(key)
  gateFront68=!!gate&&front===true
+ const passage69=/^(gate|passage|corridor|mainentry)/.test(key)
+ $('measure69').hidden=!passage69
+ $('sizes69').hidden=true
+ $('measure69').setAttribute('aria-expanded','false')
  $('front68').hidden=!gate
  $('front68').textContent=gateFront68?'返回斜视':'正视门洞'
  $('front68').setAttribute('aria-pressed',String(gateFront68))
  if(gateFront68){
   x=tx=cad56.px(cad56.gateProfiles[Number(gate[1])-1].axis)
-  z=cad56.pz(712);tz=cad56.pz(661);p=0
+  z=cad56.pz(cad56.passage.front);tz=cad56.pz(661);p=0
  }
  $('select50').value=key
- $('note50').textContent=isPlan?'示意布局 · 门宽按照片估算 · 外框待复测':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
+ $('note50').textContent=isPlan?'示意布局 · 中廊及门宽按照片估算':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):passage69?'照片估算 · 净宽 '+cad56.passage.width+' m · 顶板高 '+cad56.passage.ceiling+' m':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
  $('table50').hidden=!(isPlan||key==='banquet'||key==='reversehall')
  $('table50').textContent=tables50?'收起试排':'宴席试排'
  $('table50').setAttribute('aria-pressed',String(tables50))
@@ -12749,11 +12776,16 @@ function install50(){
  dock.insertBefore(btn,$('foot11'))
  btn.onclick=()=>{dismiss43();roomView50('inside')}
  const el=document.createElement('div');el.id='indoorTools50'
- el.innerHTML='<div id="labels50"></div><div id="head50"><button id="home50">返回全园</button><span id="note50"></span><button id="front68" hidden>正视门洞</button></div><div id="foot50"><button id="return50"></button><select id="select50" aria-label="切换室内位置"></select><button id="table50"></button></div>'
+ el.innerHTML='<div id="labels50"></div><div id="head50"><button id="home50">返回全园</button><span id="note50"></span><button id="front68" hidden>正视门洞</button><button id="measure69" aria-controls="sizes69" aria-expanded="false" hidden>中廊尺寸</button><section id="sizes69" hidden></section></div><div id="foot50"><button id="return50"></button><select id="select50" aria-label="切换室内位置"></select><button id="table50"></button></div>'
  document.body.append(el)
  comparePhoto56()
  for(let [k,v] of Object.entries(rooms50))$('select50').add(new Option(v[0],k))
  $('select50').onchange=e=>{e.target.blur();roomView50(e.target.value,gateFront68)}
+ $('sizes69').innerHTML=passageNotes69()
+ $('measure69').onclick=()=>{
+  $('sizes69').hidden=!$('sizes69').hidden
+  $('measure69').setAttribute('aria-expanded',String(!$('sizes69').hidden))
+ }
  $('front68').onclick=()=>{roomView50(room50,!gateFront68);$('front68').blur()}
  $('home50').onclick=()=>close50()
  $('return50').onclick=()=>{

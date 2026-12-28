@@ -178,16 +178,7 @@ zone='白顶内景'
  }
  // 0761, 0795, 0809, 0854. Stone reveals, overhead services and a dark kick plate.
  zone='中廊内景'
- for(let [a,b] of cad56.grilleWindows){
-  const w=X(b)-X(a),x=X((a+b)/2)
-  for(let y of [.59,.974,3.41])B(x,y,Z(722),w,.098,.169,'#ac9372',0,'stone50')
-  B(x,.515,Z(721),w,.148,.107,'#574e43')
-  for(let j=a+6;j<b;j+=17)B(X(j),.769,Z(722),.014,.301,.055,'#82786e')
- }
- mode='roof'
- for(let j=0;j<19;j++)B(X(221+j*65),3.527,Z(693),.072,.109,2.218,'#7e8586',0,'inox56')
- for(let v of [669,716])stick(X(204),3.484,Z(v),X(1455),3.484,Z(v),.038,'#969fa2')
- mode='main'
+ // Corridor reveals, light fittings and service rails are built in passage.js.
  // 0946–0948 and 0890. Gathered curtains stay clear of each opening.
  for(let k of [-1,1]){
   curtain50(X(189),Z(188.5)+k*1.002,.421,3.23,'#ae8075',PI/2,.454)
@@ -344,17 +335,29 @@ zone='白顶内景'
   B(X(p),.741,Z(731),.429,.152,.056,leaf)
   textSign('←',X(p),.746,Z(732),.23,.126,'#ddffe8')
  }
- // 0795/0809: short linked seats sit against the metal wall, clear of D2 and D3.
+ // 0795, 0809, 0810: freestanding high chairs, two timber and two
+ // yellow shells. The group is movable and the count is approximate.
  zone='中廊内景'
- for(const p of [736]){
-  for(let j=-1;j<=1;j++){
-   const x=X(p)+.677*j,z=Z(673)
-   B(x,.896,z,.612,.079,.466,'#b4884a',0,'oak50')
-   B(x,1.125,z-.218,.61,.431,.061,'#bd8e51',[-.184,0,0],'oak50')
-   for(let s of [-1,1])B(x+.224*s,.655,z,.042,.419,.038,steel)
-  }
-  B(X(p),.787,Z(673),1.985,.054,.074,steel)
+ for(let j=0;j<4;j++){
+  const wood=j<2,c=wood?'#a46b3b':'#efc675',leg=wood?'#87522e':'#888986'
+  at(X(681+j*16),.435,Z(674),-PI/2,()=>{
+   B(0,.562,0,.494,.052,.434,c)
+   B(0,.706,-.187,.464,.282,.054,c,[-.12,0,0])
+   if(!wood)O(0,.819,-.213,.231,.11,.038,c,'ball')
+   for(const s of [-1,1]){
+    B(.227*s,.661,0,.038,.184,.443,c)
+    for(const t of [-1,1])stick(.265*s,.014,t*.285,.193*s,.55,t*.129,wood?.03:.016,leg)
+   }
+   B(0,.735,.191,.51,.048,.181,c)
+   B(0,.317,.223,.461,.033,.062,leg)
+  })
  }
+ // 0796 / 0901. A cylinder beside the bronze grille, outside the leaf sweep.
+ const bin69=X(cad56.grille[0]-32)
+ C(bin69,.791,Z(713),.16,.708,'#484848', 'cyl','inox56')
+ C(bin69,1.151,Z(713),.158,.023,'#242423')
+ C(bin69,.689,Z(709),.073,.492,'#9b2b1b')
+ B(bin69,.969,Z(709),.155,.06,.074,'#312c2b')
  zone='白顶内景'
  // 0787: timber purlins following the existing roof pitches.
  mode='roof'

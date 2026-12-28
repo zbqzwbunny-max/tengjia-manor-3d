@@ -81,12 +81,21 @@ with sync_playwright() as p:
   assert page.evaluate("""i=>{
     const {cad56,eye,cam,localXZ}=audit56
     const [u,v]=localXZ(eye.x,eye.z),g=cad56.gateProfiles[i-1]
-    return Math.abs(u-cad56.px(g.axis))<.01&&Math.abs(v-cad56.pz(712))<.01&&cam.view?.enabled&&
+    return Math.abs(u-cad56.px(g.axis))<.01&&Math.abs(v-cad56.pz(cad56.passage.front))<.01&&cam.view?.enabled&&
       Math.abs(cam.rotation.x)<.001&&Math.abs(cam.rotation.y)<.001
   }""", i),i
  page.select_option('#select50','corridor')
  assert page.evaluate("!audit56.cam.view?.enabled")
  print('Five level front views and camera reset passed',flush=True)
+ for key in ['corridor','passageWest','passageEast','passageEnd','gate4']:
+  page.select_option('#select50',key)
+  assert not page.locator('#sizes69').is_visible()
+  page.click('#measure69')
+  assert page.locator('#sizes69 tbody tr').count()==4
+  assert '照片估算' in page.locator('#sizes69').inner_text()
+  assert 'D4' in page.locator('#sizes69').inner_text()
+  page.click('#measure69')
+ print('Corridor views and estimated dimensions passed',flush=True)
  page.select_option('#select50','serviceexit')
  print("E control",page.locator("#doorHud").is_visible(),flush=True)
  page.keyboard.press('e')
