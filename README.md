@@ -1,7 +1,22 @@
 # 滕家庄园 · 3D 数字沙盘
 
-## 当前网页沙盘
-本轮的照片依据、启动方式、验收和待复尺项见 [建筑整改与接力说明](HANDOFF-64.md)。较早的交接记录仅供追溯。下列 Blender 和 GLB 为早期静态快照，未包含网页新增的平面和室内细节。
+## 当前网页沙盘 · V65
+
+以私有 GitHub 仓库 `zbqzwbunny-max/tengjia-manor-3d` 的 `main` 为源码基准。[正式沙盘](https://tengjia-manor-tour.nowork-5553.chatgpt.site/) 是唯一对外入口。V65 在 V64 建筑平面上细化侧廊、四号包厢、后厨的材质、照明和器具。室内源码提交为 `1b25f182`，上一版为 `405e3cfc`。Sites 的发布序号和源码版本独立，正式站第 56 版对应 V65。
+
+### 在原有 Windows 电脑更新
+
+1. 先导出重要布置方案 JSON，备份同级的「滕家庄园沙盘.html」。关闭旧沙盘服务。在 E 盘「3D数字沙盘」下的「项目源代码」打开终端，执行 `git remote get-url origin` 和 `git status -sb`。核对上述仓库、当前分支为 main、没有本地改动或未跟踪文件。若地址不同、有未推送提交或改动，先备份并核对差异，勿强制覆盖。
+2. 执行 `git fetch origin main`，成功后执行 `git merge --ff-only --no-overwrite-ignore FETCH_HEAD`。如果 Git 提示分叉、冲突或失败，请停止。成功后执行 `git log -1 --oneline` 和 `git status -sb` 检查版本与工作区。无需再应用 V65 补丁或导入 bundle。
+3. 双击 `Start.cmd`，刷新页面，检查地点导航里的侧廊、四号包厢和厨房。拉取已包含生成页，无需先构建。若还使用上一级的离线页，在确认同级「实景照片」相册完整且旧页已有备份后，执行 `python export_desktop.py` 更新它。仅拉取代码不会更新该页。
+
+### 正式站同步
+
+发布配置以 `.openai/hosting.json` 为准。GitHub 维护源码和可直接运行的本机版，Sites 独立维护公开资源及入口。推送 GitHub 不会触发发布。正式站构建时仅复用站内已公开的 120 条照片映射，保留旧链接、季节图及其他静态资源。不要用本机 dist 整目录覆盖站点，不要把本机相册或离线页上传。
+
+在干净的开发副本运行 `python build.py` 和 `node tests/plan.cjs`。有正式站工作树时，执行 `python tests/check_site.py "正式站工作树路径"`，对比配置、首页和照片文件。此检查只读。存在 `.desktop-preview` 时，构建还会覆盖本机上一级离线页。
+
+照片依据、验收和待复尺项见 [V64 建筑整改与接力说明](HANDOFF-64.md)。较早的交接记录和 README.txt 仅供追溯。下列 Blender 和 GLB 为早期静态快照，未包含网页新增的平面和室内细节。
 
 ## Blender 可编辑工程与 GLB
 
@@ -31,8 +46,7 @@ Windows 安装 Python 3.11 或更新版，双击 Start.cmd，或在仓库目录�
 
 - Codex 和 Hermes 请打开本仓库根目录。source/template.html 是场景源码，搜索 manorStart42、install50、arrange44、horse(i)、skyModes、csv41 定位启动、室内、布置、马场、天气和询价。建筑和植物由代码建模。15 张 JPEG 在 source 下，根目录外的材质副本仅供查阅。
 - 修改模板或材质后运行 python build.py，再启动检查控制台及浏览器网络请求。dist/index.html 为构建产物，和源文件一并提交。original 下两个预演文件仅供溯源，不参与构建。
-- sites-v2 标签对应 Sites 成功部署的第 2 版 d4e93aa602d9173263e0a288700bc3a940fb4878。用 git worktree add ../sites-v2-check sites-v2 在新目录检查原版。用 git revert 提交号 撤回后续变更。推送 GitHub 不会主动部署 Sites，后续同步须单独核对线上提交和发布范围。
-- 保留原版 README.txt 作为来源记录。该 Sites 仓库为预演导出恢复的本地编辑版，不含更早的原开发仓库、独立模型工程、后台数据及完整点位表。
+- 在独立工作树检查旧版，例如 `git worktree add --detach ../manor-v64 405e3cfc`。正式站回滚需在 Sites 单独选取已验证的历史版本。
 
 ## 私有实景资料
 
