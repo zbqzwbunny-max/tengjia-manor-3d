@@ -11,5 +11,8 @@ const cad56=(()=>{
   if(x<px(181)||x>px(1752)||z<pz(154)||z>pz(1246))return ''
   return z<pz(661)?'solar':z<pz(725)&&x<px(1462)?'link':'white'
  }
- return {px,pz,front,pondStart,ppm,zoneAt,gates,field,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
+ // IMG 0771–0773 and 0904. Estimated axes on the 1099 floor seam.
+ // Centre pier aligns with the timber bay. Keep the lawn door at 894 clear.
+ const posts=[935,1076,1217,1358,1448].map(p=>[p,1099])
+ return {px,pz,front,pondStart,ppm,zoneAt,gates,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
 })()

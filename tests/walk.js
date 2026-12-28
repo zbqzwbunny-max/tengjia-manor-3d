@@ -69,6 +69,17 @@ for(const [a,b] of cad56.gates){
 roomView50('bridgewalk')
 const entry=entrances().find(d=>d.name==='廊桥 · 室内入口')
 if(!entry||entry.kind!=='roll'||entry.g.children[0].children.at(-1).count!==7)throw Error('Bridge strips')
+// Post cores are solid with the roof cut away and in walk mode.
+for(const view of ['inside','dining']){
+ roomView50(view)
+ if(cad56.posts.length!==5)throw Error('Missing dining posts')
+ for(const [x,z] of cad56.posts){
+  const hits=blockers(X(x),Z(z))
+  if(!hits.some(([label])=>label.startsWith('白顶内景')))throw Error('Missing post '+[view,x,z])
+ }
+}
+walk('betweenColumns','dining',1006,1049,1006,1121)
+walk('woodBayToWindow','woodbay',1278,1034,1278,1122)
 walk('deskApproach','reception',426,1187,283,1187)
 walk('publicAisle','publicWC',246,777,246,977)
 walk('coldShelf','coldRoom',1578,1094,1710,1094)

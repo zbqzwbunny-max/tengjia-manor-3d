@@ -15,7 +15,7 @@ for number,url in refs.items():
     with Path(unquote(parts.path).lstrip('/')).open('rb') as f:
         assert f.read(3)==b'\xff\xd8\xff',number
 print('Offline JPEGs:',len(refs),flush=True)
-shots=sys.argv[2:] or ['bridgewalk','arrivalhall','reception','publicWC','privateWC','iceRoom','coldRoom','washStation','roadcorner','pondcorner','mainentry','corridor','private4','private3','private2','woodbay','dining','kitchen','washprep','stageoutside','riverside','annexside','banquet','reversehall','privatelane','inside']
+shots=sys.argv[2:] or ['bridgewalk','arrivalhall','reception','publicWC','privateWC','iceRoom','coldRoom','washStation','roadcorner','pondcorner','mainentry','corridor','private4','private3','private2','woodbay','windowPiers','dining','kitchen','washprep','stageoutside','riverside','annexside','banquet','reversehall','privatelane','inside']
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('chrome') or os.getenv('MANOR_CHROME',r'C:\Program Files\Google\Chrome\Application\chrome.exe'),headless=True,args=['--enable-unsafe-swiftshader','--disable-background-networking'])
     page=b.new_page(viewport={'width':1240,'height':800})
@@ -30,7 +30,7 @@ with sync_playwright() as p:
         page.wait_for_function('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
         page.wait_for_timeout(550)
         page.screenshot(path=str(out/(key+'.jpg')),quality=90,timeout=60000)
-        if key in ['bridgewalk','private3','reception','publicWC','roadcorner','pondcorner','corridor','kitchen','riverside']:
+        if key in ['bridgewalk','windowPiers','private3','reception','publicWC','roadcorner','pondcorner','corridor','kitchen','riverside']:
             page.keyboard.press('p')
             page.wait_for_function("()=>{let i=document.querySelector('#ref56 img');return i.complete&&i.naturalWidth>0&&!i.hidden}",timeout=15000)
             print(key,page.locator('#ref56 span').text_content(),flush=True)
