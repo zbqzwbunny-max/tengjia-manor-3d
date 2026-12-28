@@ -66,5 +66,20 @@ const cad56=(()=>{
  // IMG 0771–0773 and 0904. Estimated axes on the 1099 floor seam.
  // Centre pier aligns with the timber bay. Keep the lawn door at 894 clear.
  const posts=[935,1076,1217,1358,1448].map(p=>[p,1099])
- return {px,pz,front,pondStart,ppm,zoneAt,hall,passage,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
+ // V71. 0716 / 0746 / 0756. Keep the corridor axes fixed. Metres
+ // are provisional, axes register the room to the already aligned shell.
+ const dining={
+  doors:[[472,1.50,2.12,'四号包厢','pair'],[653.5,1.00,2.12,'三号包厢','timber'],[810.5,1.00,2.12,'二号包厢','timber']],
+  piers:.68, windows:3, ceiling4:3.05, floor4:.45,
+  // diameter, glass diameter, inset diameter, chairs, finish / table kind
+  sets:{light:[1.60,.98,.31,10,0],cloth:[2.00,1.18,.60,10,4],
+   wood:[2.30,1.36,0,12,5],rose:[2.16,1.34,.68,12,1],
+   blue:[2.16,1.34,.68,12,1],four:[2.04,1.20,.62,10,3]},
+  tables:[[360,886,'four'],[466,886,'four'],[360,1018,'four'],[466,1018,'four'],
+   [605,996,'blue'],[764,996,'rose'],[1322,956,'wood'],
+   ...[935,1026,1112].flatMap(x=>[832,1006].map(z=>[x,z,x===1112?'cloth':'light'])),
+   ...[[963,1157],[1060,1163],[1179,1163],[1313,1158]].map(([x,z])=>[x,z,'light'])]
+ }
+ dining.openings=dining.doors.map(([axis,w,h,label,kind])=>[...span(axis,w),label,kind,h])
+ return {dining,px,pz,front,pondStart,ppm,zoneAt,hall,passage,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
 })()

@@ -73,21 +73,20 @@ function suites66(){
   const cx=X((p+end)/2),span=X(end)-X(p),mid=Z(940),run=Z(1099)-mid
   mode='roof'
   for(const side of [-1,1]){
-   const slope=Math.atan(1.19/run)
-   B(cx,4.645,mid+side*run/2,span,.128,Math.hypot(run,1.19)+.025,'#895936',[side*slope,0,0],'oak50')
+   // Low board ~3.45 m above wood floor, ridge ~4.50 m.
+   const rise=1.05,pitch=Math.atan(rise/run),length=Math.hypot(run,rise)
+   B(cx,4.425,mid+side*run/2,span,.128,length+.025,'#895936',[side*pitch,0,0],'oak50')
    for(let j=0;j<10;j++){
     const offset=run*(j+.5)/10
-    B(cx,5.146-1.19*offset/run,mid+side*offset,span,.124,.105,'#50301c',0,'oak50')
+    B(cx,4.856-rise*offset/run,mid+side*offset,span,.124,.105,'#50301c',0,'oak50')
+    B(X(p)+span*(j+.5)/10,4.304,mid+side*run/2,.082,.094,length,'#674425',[side*pitch,0,0],'oak50')
    }
-   for(let j=0;j<10;j++)B(X(p)+span*(j+.5)/10,4.524,mid+side*run/2,.082,.094,Math.hypot(run,1.19),'#674425',[side*slope,0,0],'oak50')
-   // Triangular returns close off the space above the two long walls.
-   for(let k of [p,end]){
-    B(X(k),3.953,mid+side*run/2,.156,.21,run,'#fff4de',0,'brick50')
-    cloth('gable66_'+side,1,1,(u,v)=>[0,4.042+v*(1.206-1.19*u),side*u*run],X(k),0,mid,'#fff4de',0,'brick50')
+   for(const k of [p,end]){
+    cloth('gable71_suite_'+side,1,1,(u,v)=>[0,3.841+v*(1.117-rise*u),side*u*run],X(k),0,mid,'#fff4de',0,'brick50')
    }
-   B(cx,4.032,mid+side*(run-.04),span,.4,.12,'#fbf0db',0,'brick50')
+   B(cx,3.845,mid+side*(run-.04),span,.158,.12,'#fbf0db',0,'brick50')
   }
-  B(cx,5.055,mid,span,.22,.21,'#513321',0,'oak50')
+  B(cx,4.777,mid,span,.22,.21,'#513321',0,'oak50')
   rect61(p,p+64,781,842,3.33,3.47,'#ab825b','oak50')
   for(let j=0;j<9;j++)B(X(p+32),3.328,Z(785+6.5*j),2.83,.024,.023,'#71513a')
   // Compact dark ceiling fan between the two ring pendants.
@@ -99,8 +98,8 @@ function suites66(){
   C(cx,4.246,Z(874),.018,.72,walnut)
   mode='main'
   // White split air conditioner above the full-height pleated curtain.
-  B(cx,3.525,Z(1092),1.52,.334,.258,'#f5efe2')
-  B(cx,3.414,Z(1088.6),1.312,.043,.029,'#574637')
+  B(cx,3.525,Z(1092),1.83,.334,.258,'#f5efe2')
+  B(cx,3.414,Z(1088.6),1.592,.043,.029,'#574637')
   for(let s of [-1,1])item('cyl',cx+s*1.271,3.51,Z(1095),.103,.055,.103,'#433c30',[PI/2,0,0])
   // Face the service table towards the mirror and keep the entrance path clear.
   const u=X(p+40),v=Z(881)

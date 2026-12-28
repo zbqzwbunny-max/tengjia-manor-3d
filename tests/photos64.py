@@ -37,11 +37,16 @@ with sync_playwright() as p:
             page.screenshot(path=str(out/(key+'-front.jpg')),quality=93,timeout=60000)
             page.click('#front68')
             assert page.locator('#front68').get_attribute('aria-pressed')=='false'
+        if key in ['dining','woodbay','private2','private3','private4','privatelane','sidehall']:
+            page.click('#measure69')
+            assert '照片估算' in page.locator('#sizes69').inner_text()
+            page.screenshot(path=str(out/('sizes-'+key+'.jpg')),quality=93)
+            page.click('#measure69')
         if key in ['passageEast','banquet']:
             page.click('#measure69')
             page.screenshot(path=str(out/('sizes70.jpg' if key=='banquet' else 'sizes69.jpg')),quality=93)
             page.click('#measure69')
-        if key.startswith(('gate','passage','hall','banquet','reversehall')) or key in ['bridgewalk','windowPiers','private3','landscape4','hearth3','hearth2','reception','publicWC','ladiesWC','roadcorner','pondcorner','corridor','kitchen','riverside','riverEave']:
+        if key.startswith(('gate','passage','hall','banquet','reversehall')) or key in ['dining','woodbay','private2','private4','mainentry','privatelane','sidehall','ink4','suite4door','lounge1','green71','rafters71','bridgewalk','windowPiers','private3','landscape4','hearth3','hearth2','reception','publicWC','ladiesWC','roadcorner','pondcorner','corridor','kitchen','riverside','riverEave']:
             page.keyboard.press('p')
             page.wait_for_function("()=>{let i=document.querySelector('#ref56 img');return i.complete&&i.naturalWidth>0&&!i.hidden}",timeout=15000)
             print(key,page.locator('#ref56 span').text_content(),flush=True)

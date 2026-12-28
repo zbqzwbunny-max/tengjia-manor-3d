@@ -11,7 +11,7 @@ zone='白顶内景'
   B(60+.51*k,3.77,front,.043,.938,.104,frame)
   item('round50',60,3.18,front+k*.144,.112,3.14,.112,white,[0,0,PI/2])
  }
- for(let p of [810.5,653.5])B(X(p),.446,Z(780),X(826)-X(795),.017,.259,'#834430',0,'stone50')
+
  B(61.68,2.61,front-.141,.114,.177,.072,iron)
  O(61.68,2.642,front-.18,.026,.023,.012,'#ff5942','ball',light)
  // Cast balusters along the window, on the corridor side. Leave both doors free.
@@ -40,14 +40,14 @@ zone='白顶内景'
  mode='main'
  // 0704, 0710, 0714. Recessed ceiling with two parallel light channels.
  mode='roof'
- for(let x of [312,384,432,505]){
-  B(X(x),3.806,Z(940),.483,.128,Z(1094)-Z(786),white,0,'plaster65')
+ for(let x of [315,383,433,502]){
+  B(X(x),top71-.064,Z(936),.483,.128,Z(1094)-Z(786),white,0,'plaster65')
   for(const side of [-1,1]){
-   B(X(x)+side*.249,3.829,Z(940),.016,.015,Z(1094)-Z(786),'#ffebc8',0,light)
+   B(X(x)+side*.249,top71-.041,Z(936),.016,.015,Z(1094)-Z(786),'#ffebc8',0,light)
   }
   for(let j=0;j<7;j++){
-   C(X(x),3.736,Z(805+j*45),.081,.024,'#ac9b82','cyl','inox56')
-   C(X(x),3.721,Z(805+j*45),.062,.017,'#fff7e8','cyl',light)
+   C(X(x),top71-.134,Z(805+j*44),.081,.024,'#ac9b82','cyl','inox56')
+   C(X(x),top71-.149,Z(805+j*44),.062,.017,'#fff7e8','cyl',light)
   }
  }
  mode='main'
@@ -55,14 +55,14 @@ zone='白顶内景'
  // edge trims and gathered curtains in the cutaway. Only the lintel lifts off.
  const fasciaZ=Z(1099)
  for(const [p,q] of cad56.posts){
-  const x=X(p),z=Z(q),width=.74
+  const x=X(p),z=Z(q),width=cad56.dining.piers/.8
   B(x,2.282,z,width,3.704,.464,'#775235',0,'oak50')
   B(x,.551,z,width+.05,.232,.505,'#533728',0,'oak50')
   for(const side of [-1,1]){
-   B(x,2.377,z+side*.236,width-.05,3.445,.023,side<0?'#94643e':'#a57e54',0,'stone50')
-   B(x+side*.349,2.335,z,.037,3.53,.509,'#dcbb78',0,'inox56')
+   B(x,2.377,z+side*.236,width-.05,3.445,.023,side<0?'#ba924f':'#a57e54',0,'inox56')
+   B(x+side*(width/2-.022),2.335,z,.037,3.53,.509,'#dcbb78',0,'inox56')
    if(!(p===1448&&side===1)){
-    curtain50(x+side*.589,z-.209,.432,3.605,'#92603e',0,.474)
+    curtain50(x+side*.656,z-.209,.432,3.605,'#92603e',0,.474)
    }
   }
   // IMG 0772. Only the pier opposite the timber bay shows the pale lattice
@@ -86,49 +86,52 @@ zone='白顶内景'
  }
  mode='roof'
  const left=X(848),right=X(1462),span=right-left
- B((left+right)/2,5.059,fasciaZ,span,1.854,.469,'#ead8b7')
+ B((left+right)/2,4.327,fasciaZ,span,.427,.469,'#ead8b7')
  B((left+right)/2,4.127,fasciaZ-.233,span,.102,.143,'#775136',0,'oak50')
  for(let j=0;j<cad56.posts.length;j++){
   const x=X(cad56.posts[j][0]),start=j?X(cad56.posts[j-1][0]):left
   stick(start,4.105,fasciaZ-.313,x,4.105,fasciaZ-.313,.022,'#b8945d')
-  item('cyl',start+.731,4.527,fasciaZ-.248,.091,.038,.091,'#524632',[PI/2,0,0])
+  item('cyl',start+.731,4.375,fasciaZ-.248,.091,.038,.091,'#524632',[PI/2,0,0])
  }
  mode='main'
  // Slim framed ink panels on the long wall, no invented signs or portraits.
  for(let i=0;i<4;i++){
-  const x=X(292),z=Z(884+28*i)
-  B(x,2.18,z,.072,1.38,.903,frame)
-  B(x+.042,2.18,z,.024,1.301,.818,'#f1e3ce')
+  const x=X(520.6),z=Z(897+26*i)
+  B(x,2.18,z,.072,1.278,.512,frame)
+  B(x-.042,2.18,z,.024,1.20,.445,'#f1e3ce')
   for(let j=0;j<6;j++){
-   const v=z-.276+.1*j
-   stick(x+.061,1.756+.036*j,v,x+.061,2.38+.217*sin(i*6+j),z+.067*j,.009,'#4b4b42')
-   item('ball',x+.063,2.372+.217*sin(i*6+j),z+.067*j,.009,.112,.065,j%2?'#7d8876':'#4c5c52',[.46*j,0,0])
+   const v=z-.157+.053*j,t=z-.084+.036*j
+   const y=2.36+.171*sin(i*6+j)
+   stick(x-.061,1.667+.036*j,v,x-.061,y,t,.009,'#4b4b42')
+   item('ball',x-.063,y,t,.009,.108,.044,j%2?'#7d8876':'#4c5c52',[.46*j,0,0])
   }
  }
  // 0705–0716: paired walls, four vertical ink mounts opposite the landscape.
- const longZ=Z(926)
- B(X(525),2.256,longZ,.078,1.456,3.839,'#4a342b')
- art66(X(525)-.043,2.256,longZ,3.738,1.358,-PI/2,'ink')
- for(let s of [-1,1]){
-  knot66(X(524),2.64,longZ+s*3.014,-PI/2)
-  knot66(X(293),2.64,longZ+s*3.014,PI/2)
+ // Facing the curtain (+Z), left is +X. Four inks on the left, landscape on the right.
+ const longZ=Z(936)
+ B(X(296.5),2.256,longZ,.078,1.456,3.839,'#4a342b')
+ art66(X(296.5)+.043,2.256,longZ,3.738,1.358,PI/2,'ink')
+ for(const s of [-1,1]){
+  knot66(X(520),2.64,longZ+s*3.014,-PI/2)
+  knot66(X(297),2.64,longZ+s*3.014,PI/2)
  }
- for(const z of [784.7,1094.7]){
-  B(X(408),2.096,Z(z),.36,3.31,.16,'#fff5e7',0,'plaster65')
-  knot66(X(408),2.61,Z(z)+(z<900?.111:-.111),z<900?0:PI)
+ for(const z of [785.4,1086.3]){
+  B(X(408),(top71+.45)/2,Z(z),.435,top71-.45,.22,'#fff5e7',0,'plaster65')
+  knot66(X(408),2.61,Z(z)+(z<900?.135:-.135),z<900?0:PI)
  }
- B(X(322),.902,Z(794),1.591,.9,.618,'#644d38',0,'oak50')
- ac53(X(511),Z(796))
- for(const z of [877,968]){
-  B(X(509),1.124,Z(z),1.17,.118,1.17,'#aa7037',0,'oak50')
-  for(let i of [-1,1])for(let j of [-1,1])B(X(509)+.471*i,.748,Z(z)+.471*j,.074,.61,.074,walnut)
- }
- // Decorative strips and vents. The central dropped beam lines up with the pier.
+ // 0706–07. Dark vent beside the door and low cabinet on the return wall.
+ B(X(513),.902,Z(812),.655,.9,1.63,'#644d38',0,'oak50')
+ B(X(503),2.286,Z(784.3),.646,.452,.045,'#462e20',0,'oak50')
+ for(let j=0;j<6;j++)B(X(503),2.119+.065*j,Z(785),.596,.026,.029,'#805837')
+ ac53(X(307),Z(793))
+ const u=X(309),v=Z(930)
+ B(u,1.155,v,1.014,.118,.901,'#aa7037',0,'oak50')
+ for(let i of [-1,1])for(let j of [-1,1])B(u+.425*i,.774,v+.381*j,.074,.65,.074,walnut)
  mode='roof'
- rect61(403,413,781,1099,3.578,3.882,'#f9f3e5','plaster65')
+ rect61(403,413,781,1090,top71-.24,top71+.01,'#f9f3e5','plaster65')
  for(const p of [349,462])for(const q of [851,1037]){
-  B(X(p),3.85,Z(q),.39,.042,.39,'#d7d0c2')
-  for(let i=-3;i<=3;i++)B(X(p)+.038*i,3.824,Z(q),.017,.016,.289,'#716963')
+  B(X(p),top71-.02,Z(q),.39,.042,.39,'#d7d0c2')
+  for(let i=-3;i<=3;i++)B(X(p)+.038*i,top71-.046,Z(q),.017,.016,.289,'#716963')
  }
  mode='main'
  suites66()
@@ -142,12 +145,15 @@ zone='白顶内景'
   at(X(p+3.1),0,z,PI/2,()=>{
    B(0,1.149,.065,2.526,1.397,.113,'#674337',0,'hearth66')
    for(let s of [-1,1])B(s*.902,1.05,.333,.718,1.197,.643,brick,0,'hearth66')
-   B(0,1.468,.328,1.097,.356,.649,brick,0,'hearth66')
+   B(0,1.468,.089,1.097,.356,.099,'#654537',0,'hearth66')
+   // 0744: two niches separated by a brick shelf, the lantern above.
+   B(0,1.352,.313,1.082,.104,.643,brick,0,'hearth66')
    B(0,1.746,.324,2.526,.205,.638,brick,0,'hearth66')
    B(0,1.913,.351,2.586,.129,.723,'#b87b63',0,'hearth66')
    B(0,2.598,.137,1.494,1.27,.273,brick,0,'hearth66')
    for(let s of [-1,1])B(s*.778,2.512,.259,.088,1.348,.085,'#962b21')
    for(let k=0;k<2;k++){
+    drape('hearthGreen71',-.804+k*.804,3.255,.329,.804,.096,.205,'#274d40')
     drape('hearthRibbon66',-.804+k*.804,3.288,.354,.804,.086,.142,'#8f261e')
    }
    B(0,2.625,.363,.075,.369,.208,'#382d27')
@@ -278,30 +284,78 @@ zone='白顶内景'
  B(face,3.879,cz,.211,.349,5.451,'#432a1d',0,'oak50')
  B(X(866),.926,Z(855),.769,.958,1.077,'#5b3d27',0,'oak50')
  B(X(866),1.536,Z(855),.594,.235,.519,'#272226')
+ // 0768: paired red fields and clock above the brick-edged planting.
  mode='roof'
- // The original partition stopped at 3.85, leaving the truss open to room 2.
- rect61(846,850,782,1099,3.846,6.104,'#f2e7d3','brick50')
- rect61(1459,1461,816,1099,3.825,6.049,'#f3e4ce','brick50')
- rect61(1216,1462,812,817,3.838,5.663,'#f9ecd5','brick50')
- for(const p of [852,1217,1459]){
-  const x=X(p),zp=Z(956)
-  B(x,4.916,zp,.154,.178,11.51,'#52301c',0,'oak50')
-  for(let k of [-1,1]){
-   stick(x,4.986,zp+k*5.72,x,6.608,zp,.078,walnut)
-   stick(x,4.979,zp+2.857*k,x,5.79,zp+2.857*k,.047,walnut)
-   stick(x,4.98,zp+2.86*k,x,6.57,zp,.054,walnut)
+ for(const side of [-1,1])B(X(854),4.512,cz+side*1.48,.055,.672,1.12,'#b33123',0,'fabric50')
+ at(X(854),4.513,cz,PI/2,()=>{
+  item('cyl',0,0,0,.285,.082,.285,'#362f29',[PI/2,0,0])
+  item('cyl',0,0,.044,.236,.019,.236,'#f2dfbd',[PI/2,0,0])
+  for(let i=0;i<12;i++)B(.201*sin(i*PI/6),.201*cos(i*PI/6),.059,.017,.031,.01,iron)
+  stick(0,0,.069,.111,.077,.069,.013,iron)
+  stick(0,0,.07,-.092,.15,.07,.011,iron)
+ })
+ // 0767/0771/0773: a continuous interior timber ridge. The front
+ // slope reaches the grille in the hall, the sofa wall in the timber bay.
+ const ridge=Z(955),peak=5.89
+ for(const [a,b,q,y] of [[848,1217,725,3.94],[1217,1462,815,3.94],[848,1462,1099,4.49]]){
+  const x=X((a+b)/2),span=X(b)-X(a),run=Z(q)-ridge,rise=peak-y
+  const pitch=Math.atan(rise/run),len=Math.hypot(run,rise)
+  B(x,(y+peak)/2,ridge+run/2,span,.122,len+.048,'#976338',[pitch,0,0],'oak50')
+  const n=Math.ceil(len/.458)
+  for(let j=0;j<n;j++){
+   const t=(j+.5)/n
+   B(x,peak-rise*t-.084,ridge+run*t,span,.084,.084,'#684127',0,'oak50')
   }
-  stick(x,4.971,zp,x,6.55,zp,.068,walnut)
+  for(let p=a+15;p<b;p+=34)B(X(p),(y+peak)/2-.155,ridge+run/2,.092,.123,len,'#74462a',[pitch,0,0],'oak50')
+  if(q<955)B(x,3.674,Z(q),span,.562,.182,'#f6e7cb',0,'brick50')
+  const wall=q===725?848:1462
+  for(const edge of q===1099?[848,1462]:[wall]){
+   cloth('gable71_'+q,1,1,(u,v)=>[0,3.84+v*(peak-3.84-rise*u),run*u],X(edge),0,ridge,'#f7e8d0',0,'brick50')
+  }
  }
- for(let z of [875,955,1035])shade50(X(1362),Z(z),4.19)
+ // Close the offset gables above the WC without closing off the floor seam.
+ for(const [start,end,a,b] of [[725,815,3.94,4.70],[815,955,4.70,5.89]]){
+  cloth('return71_'+start,1,1,(u,v)=>[0,(start===725?3.84:3.94+1.95*u)+v*.01+v*((a+(b-a)*u)-(start===725?3.84:3.94+1.95*u)),(Z(end)-Z(start))*u],X(1217),0,Z(start),'#efe1ca',0,'brick50')
+ }
+ B(X(1155),5.715,ridge,X(1462)-X(848),.214,.244,walnut,0,'oak50')
+ for(const p of [935,1076,1217,1358]){
+  const x=X(p),frontZ=Z(p<1217?725:815),backZ=Z(1099)
+  B(x,4.12,(frontZ+backZ)/2,.155,.178,backZ-frontZ,'#674629',0,'oak50')
+  for(const [end,y] of [[frontZ,3.94],[backZ,4.49]]){
+   const mid=(end+ridge)/2
+   stick(x,y-.103,end,x,5.714,ridge,.081,walnut)
+   stick(x,4.125,mid,x,(y+peak)/2-.153,mid,.053,walnut)
+   stick(x,4.132,mid,x,5.67,ridge,.053,walnut)
+  }
+  stick(x,4.135,ridge,x,5.687,ridge,.068,walnut)
+ }
+ for(const p of [887,1008,1146,1292]){
+  crown(X(p),Z(922),3.637,false,.849)
+  C(X(p),5.064,Z(922),.022,1.073,walnut)
+  fan50(X(p),Z(1023),3.963)
+  C(X(p),5.103,Z(1023),.026,.381,'#cdc9bd')
+  for(const z of [861,1062]){
+   shade50(X(p),Z(z),3.712)
+   C(X(p),4.963,Z(z),.018,.747,slate)
+  }
+ }
+ for(const z of [875,955,1035]){
+  shade50(X(1397),Z(z),3.764)
+  C(X(1397),5.19,Z(z),.018,1.024,walnut)
+ }
  mode='main'
  // 0773/0776/0785. Preserve the end wall; floral and tree panels flank the screen.
  for(let k of [-1,1]){
-  const z=Z(958)+4.364*k
-  art66(X(1458),2.739,z,1.457,2.726,-PI/2,k<0?'blossom':'grove')
+  const z=Z(958)+3.997*k
+  art66(X(1458),2.413,z,1.457,2.234,-PI/2,k<0?'blossom':'grove')
  }
+ // 0779: a narrow framed panel between two landscape prints.
+ B(X(1318),2.845,Z(819),1.816,.659,.066,walnut)
+ art66(X(1318),2.845,Z(820),1.727,.573,0,'ink')
+ rect61(1210,1224,814,826,.45,3.95,'#b99557','inox56')
+ knot66(X(1217),2.991,Z(827),0)
  // Low brick backing to the white screen, kept behind the console.
- B(X(1458),1.541,Z(958),.101,2.192,3.17,'#a47a5b',0,'hearth66')
+ B(X(1458),1.291,Z(958),.101,1.692,2.62,'#a47a5b',0,'hearth66')
  // 0772/0903/0904: gathered blinds, knots, fascias and a hanging red banner.
  for(const p of [988,1105,1224,1343]){
   knot66(X(p),3.074,front-.45,PI)

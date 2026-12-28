@@ -146,6 +146,26 @@ walk('deskApproach','reception',426,1187,283,1187)
 walk('suite2Mirror','private2',822,832,822,1016)
 walk('suite3Mirror','private3',666,832,666,1016)
 walk('suite4Middle','private4',329,954,473,954)
+// Exercise the dynamic leaf separately from the soft curtain.
+for(const [axis,width,height,name,kind] of cad56.dining.doors){
+ const d=entrances().find(e=>e.name===name)
+ const count=kind==='pair'?2:1
+ if(!d||Math.abs(.8*d.width-width)>.001||d.height!==height||d.g.children.length!==count)throw Error('Room opening '+name)
+ roomView50('privatelane');start(X(axis),Z(751))
+ d.lock=false;settle67()
+ drive('w',Math.PI,35)
+ if(d.t!==0||pos()[1]>=Z(781))throw Error('Closed room door '+name)
+ d.lock=true;settle67()
+ drive('w',Math.PI,35)
+ if(d.t!==1||pos()[1]<=Z(781))throw Error('Open room door '+name)
+ d.lock=null
+}
+walk('suite4Beam','suite4door',409,814,409,1051)
+walk('diningCross','dining',888,920,1252,920)
+walk('diningFront','dining',886,768,1181,768)
+walk('woodWall','woodbay',1236,874,1405,874)
+walk('suite2Vestibule','private2',810,845,810,917)
+walk('suite3Vestibule','private3',655,845,655,917)
 walk('ladiesAisle','ladiesWC',248,597,248,393)
 walk('publicAisle','publicWC',246,777,246,977)
 walk('coldShelf','coldRoom',1578,1094,1710,1094)

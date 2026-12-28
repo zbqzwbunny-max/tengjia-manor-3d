@@ -17,9 +17,18 @@ for(const [j,[a,b]] of cad56.grilleWindows.entries()){
  // Keep solid reveals beside the bronze grille. Panel divisions are estimates.
  const lo=j?a+27:a,hi=j?b:b-27
  const strip=(l,r)=>rect61(l,r,R69,727.5,F69,T69,grey69)
- const margin=4
- for(let i=0;i<4;i++){
-  const l=lo+i*(hi-lo)/4,r=lo+(i+1)*(hi-lo)/4
+ // IMG 0767: three large lights between the grille sidelight and WC.
+ const count=j?cad56.dining.windows:4,margin=j?6.5:4
+ for(let i=0;i<count;i++){
+  const l=lo+i*(hi-lo)/count,r=lo+(i+1)*(hi-lo)/count
+  if(j&&i){
+   rect61(l-margin,l+margin,727.5,731,F69,3.80,'#c59858','inox56')
+   for(const s of [-1,1]){
+    const edge=l+s*(margin-.55)
+    rect61(edge-.46,edge+.46,731,731.7,F69,3.80,'#f4d294','inox56')
+    curtain50(xx61(l+s*10.6),zz61(730),.36,2.91,'#987147',0,.46)
+   }
+  }
   const u=l+margin,v=r-margin
   strip(l,u);strip(v,r)
   rect61(u,v,R69,727.5,F69,sill69-.079,grey69)

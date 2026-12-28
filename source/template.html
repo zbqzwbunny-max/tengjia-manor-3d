@@ -574,6 +574,8 @@ body.indoor50> :not(#indoorTools50,#stage,#wait,#joy,#doorHud,style,script,dialo
 #sizes69 :is(th,td){text-align:right;border-bottom:1px solid #ded5ca;padding:3px}
 #sizes69 :is(th,td):first-child{text-align:left}
 #sizes69 th{background:#efe9df}
+#sizes69 th[scope=row]{min-width:4.5em;white-space:nowrap}
+#sizes69 th[scope=row]+td{text-align:left;padding-left:8px}
 @media(max-width:770px){
  #head50:has(#measure69:not([hidden])){max-width:calc(100vw - 12px);flex-wrap:wrap}
  #head50:has(#measure69:not([hidden])) #note50{order:3;flex-basis:100%;padding:2px 6px;font-size:12px}
@@ -3029,14 +3031,39 @@ function portal(name,x,y,z,width,height,kind='timber',rot=0,finish='#745238'){
  }else{
  if(name.startsWith('厕位'))finish='#514742'
  if(/^[二三]号(卫生间|包厢)$|^(左厅|木厅)洗手间$/.test(name))finish='#e7d7b8'
+ if(name==='四号包厢'){
+  panel(a,.397,0,wide,.79,thick,'#513d2f')
+  for(const side of [-1,1]){
+   panel(a+side*(wide/2-.041),h*.5,0,.082,h,.086,'#40322c')
+   panel(a,.398,side*.044,wide-.179,.61,.018,'#8e6a4d')
+   for(let j=0;j<8;j++)panel(a+(j-3.5)*(wide-.21)/8,.398,side*.056,.014,.59,.012,'#b38a55')
+   panel(a,.782,side*.045,wide,.047,.022,brass)
+  }
+  panel(a,h-.036,0,wide,.072,.086,'#40322c')
+  panel(a,(h+.72)/2,0,wide-.15,h-.85,.022,'#e1cda9',true)
+  // Printed floral inset. No guessed calligraphy.
+  panel(a,1.421,.015,wide-.217,1.106,.021,'#f6e8cb')
+  for(let j=0;j<6;j++)panel(a+Math.sin(j*1.3)*.13,1.04+j*.055,.031,.088,.079,.014,j%2?'#aa5453':'#d28a82')
+ }else{
  panel(a,h*.5+.018,0,wide,h,thick,finish)
  if(name.startsWith('厕位'))panel(a,h*.42,.049,wide,.066,.033,finish)
  let slats=name==='后园门'?21:kind==='pair'?14:Math.floor(wide*7)
  for(let j=1;j<=slats;j++){
- if(name==='后园门')panel(a-wide*.5+(j-.5)*wide/slats,h*.5+.016,.04,wide/slats-.019,h-.048,.025,'#e4e2da');else if(kind==='pair'&&name==='四号包厢'){if(j<=6)panel(a,.054+(j-.5)*.177,.061,wide-.14,.152,.049,'#775134');else if(j===7)panel(a,1.64,.067,wide-.13,1.01,.029,'#8c9e98',true)}else if(kind==='pair')panel(a,.055+(j-.5)*(h-.08)/slats,.061,wide-.14,(h-.08)/slats-.024,.049,'#e1dac9')
+ if(name==='后园门')panel(a-wide*.5+(j-.5)*wide/slats,h*.5+.016,.04,wide/slats-.019,h-.048,.025,'#e4e2da');else if(kind==='pair')panel(a,.055+(j-.5)*(h-.08)/slats,.061,wide-.14,(h-.08)/slats-.024,.049,'#e1dac9')
  else panel(a-wide*.5+(j-.5)*wide/slats,h*.5+.016,.04,wide/slats-.018,h-.048,.025,new T.Color(finish).multiplyScalar(.89+.21*Math.sin(j*17)))
  }
+ }
  for(let sign of [-1,1]){let edge=-k*(wide-.13),wc=name.startsWith('厕位');panel(edge,1,.061*sign,.08,.24,.054,wc?iron:brass);panel(edge+.062*k,1,.106*sign,.184,.039,.061,wc?iron:'#d9b46f')}
+ }
+ if(web&&name==='左厅洗手间'){
+  panel(a,1.54,-.077,wide*.92,1.24,.024,'#593728')
+  textSign('洗手间',0,0,0,.679,.204,'#f8ead2',PI)
+  const label=world.children.at(-1);pivot.add(label);label.position.set(a,1.525,-.099)
+ }
+ if(web&&/^[二三]号包厢$/.test(name)){
+  panel(a,1.22,-.074,wide*.85,.316,.02,'#b99b81')
+  textSign(name[0]==='二'?'贰':'叁',0,0,0,.271,.254,'#4e3028',PI)
+  const label=world.children.at(-1);pivot.add(label);label.position.set(a,1.22,-.088)
  }
  if(web&&name==='后园门'){
  for(let [j,str]of (k<0?['2 0','平 安']:['2 6','喜 乐']).entries()){
@@ -3580,10 +3607,10 @@ function fan50(x,z,y){
 function shade50(x,z,y){
  C(x,y+.5,z,.019,.88,slate,'rod');C(x,y+.09,z,.257,.28,'#34383a','cone');C(x,y-.044,z,.229,.027,'#f5ffff','cyl',light)
 }
-function table50(x,z,kind,cover){
+function table50(x,z,kind,cover,set){
  // The dining mesh is dimensioned in metres. level8(...,1) cancels the legacy X/Z scale.
- const hall=kind===2, timber=kind===0, blue=kind===3, room=kind===1
- const R=hall?cad56.hall.table/2:blue?.975:room?.90:.80, floor=hall?cad56.hall.floor:(room||blue)?.45:.432
+ const hall=kind===2, wood=kind===5, timber=kind===0||wood, blue=kind===3, room=kind===1||wood
+ const R=(hall?cad56.hall.table:set[0])/2, floor=hall?cad56.hall.floor:(room||blue)?.45:.432
  const top=floor+(hall?cad56.hall.top:.76), skirt=cover||(hall?'#eed1aa':blue?'#b58559':'#617594')
  // A single bevelled pad mesh is reused by every seat and upholstered back.
  if(!shapes.pad53){
@@ -3616,27 +3643,38 @@ function table50(x,z,kind,cover){
     return [r*sin(a),top-.015-v*(.705+.009*cos(phase)+.006*sin(a*6)),r*cos(a)]
    },0,0,0,skirt,0,'fabric50')
   }
-  C(0,top-.018,0,R,.036,timber?'#ad7945':skirt,'round50',room||blue||hall?'damask66':undefined)
+  C(0,top-.018,0,R,.036,wood?'#5d3626':timber?'#ad7945':skirt,'round50',wood?'oak50':!timber?'damask66':undefined)
   // Glass lazy Susan, a slim polished edge and a brass central bearing.
-  const turn=hall?cad56.hall.turn/2:R*.59
+  const turn=(hall?cad56.hall.turn:set[1])/2
   if(blue){
    item('loop50',0,top+.027,0,turn-.009,.21,turn-.009,'#91b2ad',0,'glass50')
    item('loop50',0,top+.024,0,.156,.21,.156,'#dda655',0,'inox56')
   }
-  if(room){
-   C(0,top+.039,0,.339,.016,'#c3a357','round50')
-   C(0,top+.051,0,.29,.015,'#d2cf84','round50')
-   B(-.56,top+.087,.343,.207,.123,.136,'#433529')
-   B(-.56,top+.159,.343,.095,.02,.047,ivory)
+  if(!hall&&!wood){
+   const r=set[2]/2
+   C(0,top+.039,0,r,.016,'#d7b473','round50','inox56')
+   C(0,top+.051,0,r*.89,.015,timber?'#ad884a':blue||kind===4?'#735035':'#d2cf84','round50')
+   C(0,top+.063,0,.055,.01,'#ead597','round50')
+  }
+  if(wood){
+   C(0,top+.141,0,.171,.208,'#e5dfcf')
+   for(let j=0;j<17;j++){
+    const a=j*2.4,r=.05+.011*j
+    O(r*sin(a),top+.32-.006*j,r*cos(a),.082,.087,.083,j%3?'#eee4c7':'#75825b')
+   }
+  }
+  if(kind===1){
+   B(-.65,top+.087,.43,.207,.123,.136,'#433529')
+   B(-.65,top+.159,.43,.095,.02,.047,ivory)
   }
   C(0,top+.013,0,.163,.024,'#b38b42','round50')
   C(0,top+.027,0,turn,.014,'#bacdbd','round50','glass50')
   C(0,top+.026,0,.085,.009,'#ebe1b6','cyl')
-  const count=hall?cad56.hall.chairs:10
+  const count=hall?cad56.hall.chairs:set[3]
   for(let i=0;i<count;i++)at(0,floor,0,i*tau/count,()=>{
    const d=R+(hall?.242:.269)+.013*sin(i*4+x),back=d+.205
    const frame=room?'#62402d':'#c1c4c7',upholstery=blue?'#254298':room?'#9e7144':'#fff8e9'
-   item('pad53',0,hall?cad56.hall.seat-.036:.452,d,.227,.072,.212,upholstery)
+   item('pad53',0,hall?cad56.hall.seat-.036:.424,d,.227,.072,.212,upholstery)
    if(blue){
     cloth('seatcover53',48,3,(u,v)=>{
      const a=tau*u,X=sin(a),Z=cos(a),f=(.217+.017*v+.008*v*sin(a*16))/Math.pow(X**6+Z**6,1/6)
@@ -3709,7 +3747,7 @@ rect61(848,1462,1117,1246,.41,.432,'#ad8d70','pavers64')
 h61(1099,181,848)
 v61(243,1099,1246,[[1102,1142,'前台小仓库']])
 v61(419,725,781,[[741,770,'包厢走廊 · 小仓库']])
-h61(781,288,848,[[456,488,'四号包厢','pair'],[638,669,'三号包厢'],[795,826,'二号包厢']])
+h61(781,288,848,cad56.dining.openings)
 for(const p of [529,689,848])v61(p,781,1099)
 for(const p of [529,689]){
  h61(842,p,p+64)
@@ -3727,33 +3765,46 @@ for(const p of [529,689]){
  B(xx61(p+39),1.053,zz61(831),.304,.61,.04,'#aca79e')
  B(xx61(p+22),1.97,zz61(785),.9,.97,.048,'#bed3d4',0,'glass50')
 }
-for(const [a,b,p,name] of [[288,529,472,'四号包厢'],[529,689,653.5,'三号包厢'],[689,848,810.5,'二号包厢']]){
- const mid=xx61((a+b)/2)
- board50(name,xx61(p),zz61(777),1.62,PI,3.04)
- if(a!==288){
-  curtain50(mid,zz61(1094),xx61(b-3)-xx61(a+3),2.846,'#91613b',PI,.458)
-  continue
+for(const [p,w,h,name] of cad56.dining.doors){
+ // 0718 / 0756. A split ochre valance above each threshold.
+ const x=xx61(p),z=zz61(776.8),span=w/.8
+ rect61(p-w*14,p+w*14,775,785,.434,.451,'#904b31','stone50')
+ for(const s of [-1,1]){
+  // Flexible cloth, independent of the rigid leaf and its moving collision plane.
+  cloth('valance71_'+w,40,6,(u,v)=>[(u-.5)*span*.494,.694*v,.011*sin(36*u)+.006*v],
+   x+s*span*.251,1.915,z,'#bd8849',PI,'damask66')
+  cloth('hem71_'+w,40,1,(u,v)=>[(u-.5)*span*.494,.022*v,.011*sin(36*u)],
+   x+s*span*.251,1.915,z-.009,'#ebc58c',PI,'fabric50')
  }
- ac53(xx61(a+15),zz61(1085),PI)
- curtain50(mid,zz61(1094),xx61(b-3)-xx61(a+3),3.166,'#aa8159',PI,.462)
- mode='roof'
- rect61(a,b,781,1099,3.87,4.03,a===288?'#f7efe4':'#ad7a48',a===288?'plaster65':'oak50')
- for(const u of [a+11,b-11])rect61(u-2,u+2,783,1097,3.71,3.87,oak,'oak50')
- for(const y of [793,1087])rect61(a,b,y-2,y+2,3.71,3.87,oak,'oak50')
- mode='main'
+ textSign(name,x,2.281,z-.026,span*.72,.219,'#fff0ca',PI)
+ if(p===472)knot66(x,3.13,z,PI)
+
 }
-for(const [p,q,kind] of [[365,888,3],[470,890,3],[360,1028,3],[468,1020,3],[605,994,1],[761,998,1],[1302,944,1]]){
- table50(xx61(p),zz61(q),kind,p===761?'#ae7971':p===1302?'#885635':undefined)
- if(kind===1&&p!==1302){mode='roof';crown(xx61(p),zz61(q),3.16);C(xx61(p),3.86,zz61(q),.019,.92,walnut);mode='main'}
+for(const [a,b] of [[529,689],[689,848]]){
+ curtain50(xx61((a+b)/2),zz61(1094),xx61(b-3)-xx61(a+3),2.846,'#91613b',PI,.458)
 }
-for(const p of [926,1017,1113])for(const q of [847,978])table50(xx61(p),zz61(q),0)
-for(const [p,q] of [[963,1157],[1060,1163],[1179,1163],[1313,1158]])table50(xx61(p),zz61(q),0)
+// 0710, 0713: only the bay facing the door is curtained.
+const top71=cad56.dining.floor4+cad56.dining.ceiling4
+rect61(290,295,784,1097,.45,top71,'#f6ead8','plaster65')
+rect61(522,526.6,784,1097,.45,top71,'#f6ead8','plaster65')
+rect61(295,522,1089,1097,.45,top71,'#f6ead8','plaster65')
+ac53(xx61(306),zz61(1078),PI)
+curtain50(xx61(466),zz61(1085),xx61(522)-xx61(410),2.91,'#ab7c4a',PI,.462)
+mode='roof'
+rect61(288,529,781,1099,top71,top71+.16,'#f7efe4','plaster65')
+for(const u of [296,521])rect61(u-2,u+2,783,1090,top71-.121,top71,'#e2d7c5')
+for(const y of [785,1088])rect61(295,522,y-2,y+2,top71-.121,top71,'#e2d7c5')
+mode='main'
+for(const [p,q,key] of cad56.dining.tables){
+ const set=cad56.dining.sets[key],kind=set[4]
+ table50(xx61(p),zz61(q),kind,{rose:'#ae7971',cloth:'#a27455'}[key],set)
+ if(kind===1){mode='roof';crown(xx61(p),zz61(q),3.16);C(xx61(p),3.86,zz61(q),.019,.92,walnut);mode='main'}
+}
 // IMG 0771–0773: no full-height partition on the change of flooring.
 v61(1217,725,815,[[752,783,'左厅洗手间']])
 v61(1374,725,815)
 h61(815,1217,1462,[[1420,1450,'木厅洗手间']])
-board50('洗手间',xx61(1213),zz61(767.5),1.31,-PI/2,2.99)
-board50('洗手间',xx61(1435),zz61(819),1.31,0,2.99)
+// 0785, 0788: pale WC leaves, brown hanging panel on the hall side only.
 // IMG 0774/0779/0780. Two upholstered pieces with a wood chair in the gap.
 for(const p of [1281,1355]){
  const x=xx61(p),z=zz61(831)
@@ -3768,7 +3819,7 @@ for(const p of [1281,1355]){
 }
 chair66(xx61(1318),zz61(833),PI)
 B(xx61(1241),.923,zz61(828),.965,.94,.594,'#6b4f36',0,'oak50')
-const bay56=133.03,add56=zz61(1099)-132.84,lane56=zz61(1175),back53=zz61(1099)
+const add56=zz61(1099)-132.84,lane56=zz61(1175),back53=zz61(1099)
 at(xx61(1462)-110.91,0,zz61(958)-128.52,0,()=>{
 // IMG 0773–0785: projection screen, low console and seating against the end wall.
 for(let z of [127.8,131.1]){
@@ -3776,11 +3827,13 @@ for(let z of [127.8,131.1]){
  B(110.59,1.15,z,.31,.87,1.91,'#51362a')
 }
 B(110.31,1.05,129.47,.91,1.19,2.32,'#855937')
-B(110.72,3.24,(124+bay56)/2,.18,2.04,3.38,slate)
-B(110.59,3.24,(124+bay56)/2,.113,1.92,3.26,'#ece4cd')
-for(let k of [-1,1]){
- B(110.69,2.88,(124+bay56)/2+2.56*k,.12,3.12,1.03,'#a53325')
- for(let i=0;i<4;i++)textSign((k===-1?'招财进宝':'万事如意')[i],110.59,3.98-i*.72,(124+bay56)/2+2.56*k,.83,.79,'#3a2014',-PI/2)
+// 0773, 0785. Screen ~21% of the end wall width. The two red strips
+// flank the screen, with the console below, not over the gable tie.
+B(110.72,2.91,128.52,.18,1.56,2.51,slate)
+B(110.59,2.91,128.52,.113,1.44,2.39,'#eee6d2')
+for(const k of [-1,1]){
+ B(110.69,2.584,128.52+2.21*k,.12,2.154,1.013,'#b23524')
+ for(let i=0;i<4;i++)textSign((k===-1?'招财进宝':'万事如意')[i],110.59,3.33-i*.501,128.52+2.21*k,.715,.536,'#3a2014',-PI/2)
 }
 
 })
@@ -3860,7 +3913,7 @@ for(let j=0;j<20;j++){
  if(j%2)continue
  B(x,5.96,mid,.21,.24,20.62,walnut)
  B(x,7.42,mid,.16,2.89,.16,walnut)
- if(x>85&&x<112){crown(x,zz61(879),4.46);fan50(x,zz61(1004),4.85);shade50(x,zz61(1083),4.5)}
+ // The dining fixtures follow the estimated inner roof in details.js.
 }
 mode='main'
 /* @v56 passage */
@@ -12625,6 +12678,67 @@ function passageNotes69(){
  <p>从卫生间往厨房数。按卷帘净高约 ${cad56.gateHeight} 米推算。D4 位置暂取两侧等间隔。局部管线、灯具及标牌另占空间。结构层高待测。</p>`
 }
 const gateView69=(i,label,offset,aim,p)=>view61(label,cad56.gateProfiles[i].axis+offset,cad56.passage.front,cad56.gateProfiles[i].axis+aim,661,p)
+// Only photo-based estimates. Doors are opening sizes, not leaf or clear widths.
+function diningNotes71(key){
+ const id={
+  dining:0,green71:0,rafters71:0,windowPiers:0,sidehall:5,
+  lounge1:1,woodbay:1,private2:2,hearth2:2,private3:3,hearth3:3,
+  private4:4,landscape4:4,ink4:4,suite4door:4,privatelane:6
+ }[key]
+ if(id===undefined)return
+ const d=cad56.dining,m=n=>n.toFixed(1),span=(a,b)=>m((b-a)/cad56.ppm)
+ const label=['左厅','一号','二号','三号','四号','临窗','包厢走廊'][id]
+ const size=[
+  span(850.5,1217)+' × '+span(727.5,1099),span(1217,1459.5)+' × '+span(817.5,1099),
+  span(691.5,845.5)+' × '+span(783.5,1094),span(531.5,686.5)+' × '+span(783.5,1094),
+  span(295,522)+' × '+span(783.5,1089),span(848,1462)+' × '+span(1099,1246),
+  span(421.5,845.5)+' × '+span(727.5,778.5)
+ ][id]
+ const table=(k,n)=>{
+  const [dia,turn,inset,seats]=d.sets[k]
+  return n+' 桌 × '+seats+' 椅，桌径 '+dia.toFixed(2)+'，转盘 '+turn.toFixed(2)+(inset?'，中央盘 '+inset.toFixed(2):'')
+ }
+ const port=i=>d.doors[i][1].toFixed(2)+' × '+d.doors[i][2]
+ const windows=((1217-cad56.grille[1]-27)/d.windows-13)/28
+ let rows,ref
+ if(id===0){
+  rows=[['木顶','低边 3.5，脊下 5.4'],['格栅门','约 1.85 × 2.24，对正 D2'],
+   ['中廊侧','3 组大窗，各约 '+windows.toFixed(1)+' × 2.29，包金柱宽 0.46'],
+   ['临窗侧','与一号共用 5 根柱，宽 '+d.piers+'，柱间挂帘'],
+   ['墙面','绿植嵌墙约 7.6 × 2.3，砖边、钟及红色挂饰'],
+   ['木面桌',table('light',4)],['布面桌',table('cloth',2)]]
+  ref='0765–0772 · 到木地板界、临窗柱轴。三窗可辨，柱数和两排桌位暂定。'
+ }else if(id===1){
+  rows=[['坡顶','低边 3.5，脊下 5.4'],['入口','木地板与左厅敞通，无隔门'],
+   ['门窗','卫浴门洞 1.07 × 2.26，临窗侧沿用 0.68 宽柱及收帘'],
+   ['端墙','白幕约 2.15 × 1.44，两侧红联和竖画'],
+   ['侧墙','双沙发、单椅、矮柜和三幅挂画'],['木圆桌',table('wood',1)]]
+  ref='0771–0774、0779 · 地板界至幕墙，进深到柱轴。画心和花饰简化。'
+ }else if(id===2||id===3){
+  rows=[['含卫浴','主餐区进深 '+span(844.5,1094)+'，木顶低边 3.4、脊下 4.4'],
+   ['门窗','单扇门洞 '+port(id-1)+'，卫浴门洞 0.93 × 2.26。帘宽约 5.5，上设空调'],
+   ['进门左','镜面约 6.8 × 1.5，白砖墙'],['进门右','壁炉约 2.3 宽，两侧配画。未辨独立柱'],
+   ['近门','方桌 1.2 × 1.0，配 4 椅'],[id===2?'粉圆桌':'蓝圆桌',table(id===2?'rose':'blue',1)]]
+  ref=(id===2?'0756–0759，参照三号':'0742–0752')+' · 到帘面，帘后开口不明。镜中为示意，未据倒影增设家具。'
+ }else if(id===4){
+  rows=[['平顶','净高 '+d.ceiling4+'，中梁下 2.81，端柱宽 0.35'],
+   ['入口','双扇门洞 '+port(0)+'，半帘、花饰和矮柜'],
+   ['对面','仅左半跨挂帘，宽约 4.0，右侧实墙。帘后未见窗框'],
+   ['进门左','四联墨画，各约 0.40 × 1.20'],['进门右','山水约 3.4 × 1.4，方桌 0.81 × 0.81'],
+   ['蓝椅套',table('four',4)]]
+  ref='0704–0718 · 量到墙面。中间过道保留，桌椅按两排试摆。'
+ }else if(id===5){
+  rows=[['范围','左厅及一号前方，从柱轴至玻璃'],['墙柱','约 0.68 × 0.42，主要轴距 5.0，外侧设栏杆和玻璃'],['餐桌',table('light',4)]]
+  ref='0772、0903–0905 · 与主厅分计。末段柱距待核。'
+ }else{
+  rows=[['走廊','板底约 3.2'],['二、三号','单扇门洞 '+port(1)],['四号','双扇门洞 '+port(0)],['门心距','二至三约 5.6，三至四约 6.5']]
+  ref='0718、0756 · 到小仓库墙。门洞含门框余量。'
+ }
+ return {label,size,html:'<b>'+label+' · 照片估算（米）</b><p>横向 × 进深约 '+size+'</p><table><tbody>'+
+  rows.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+v+'</td></tr>').join('')+
+  '</tbody></table>'+(id===6?'':'<p>圆桌高约 0.76，椅宽约 0.45、座高约 0.46、靠背顶约 0.95。桌椅为试排。</p>')+
+  '<p>'+ref+' 按门高约 2.1 米与家具比例推算，非实测。高度到内饰面。</p>'}
+}
 function hallNotes70(){
  const h=cad56.hall
  return `<strong>千人宴会厅 · 照片估算（米）</strong>
@@ -12636,6 +12750,11 @@ function hallNotes70(){
  <p>借用门高 2.2 米估算。帘后柱位、结构层高及桌位待核。试排不代表实有桌数或核定容量。</p>`
 }
 const rooms50={
+ ink4:view61('四号包厢 · 四联画',318,954,525,940,.01),
+ suite4door:view61('四号包厢 · 双开门',410,1000,438,781,.02),
+ lounge1:view61('一号包厢 · 沙发墙',1365,1020,1318,815,.05),
+ green71:view61('左厅 · 绿植墙',1163,920,848,952,.12),
+ rafters71:view61('左厅 · 木顶与梁架',931,922,1370,956,.38),
  inside:['双厅俯视'],bridgewalk:['廊桥入口',60,149.12,60,cad56.front,-.041],
  roadcorner:['主路 · 木窗长椅',46.69,149.14,53.74,139.33,.065],
  pondcorner:['廊桥 · 池壁转角',58.27,147.13,55.08,143.62,-.29],
@@ -12656,7 +12775,7 @@ const rooms50={
  private4:view61('四号包厢',472,806,389,983),
  hearth2:view61('二号包厢 · 壁炉',831,964,701,967,.033),
  hearth3:view61('三号包厢 · 壁炉',673,963,540,967,.033),
- landscape4:view61('四号包厢 · 山水画',311,954,527,925,.011),
+ landscape4:view61('四号包厢 · 山水画',503,954,290,932,.011),
  private3:view61('三号包厢',667,805,600,1010,.036),
  private2:view61('二号包厢',821,805,769,1010,.036),
  corridor:view61('玻璃过道',1098,692,602,695,.007),
@@ -12762,9 +12881,10 @@ function roomView50(key,front=false){
  gateFront68=!!gate&&front===true
  const passage69=/^(gate|passage|corridor|mainentry)/.test(key)
  const hall70=/^(hall|banquet|reversehall)/.test(key)
- $('measure69').hidden=!(passage69||hall70)
- $('measure69').textContent=hall70?'宴会厅尺寸':'中廊尺寸'
- if(hall70||passage69)$('sizes69').innerHTML=hall70?hallNotes70():passageNotes69()
+ const dining71=diningNotes71(key)
+ $('measure69').hidden=!(passage69||hall70||dining71)
+ $('measure69').textContent=dining71?dining71.label+'尺寸':hall70?'宴会厅尺寸':'中廊尺寸'
+ if(dining71||hall70||passage69)$('sizes69').innerHTML=dining71?dining71.html:hall70?hallNotes70():passageNotes69()
  $('sizes69').hidden=true
  $('measure69').setAttribute('aria-expanded','false')
  $('front68').hidden=!gate
@@ -12775,7 +12895,7 @@ function roomView50(key,front=false){
   z=cad56.pz(cad56.passage.front);tz=cad56.pz(661);p=0
  }
  $('select50').value=key
- $('note50').textContent=isPlan?'示意布局 · 厅廊尺寸按照片估算':hall70?'帘内估算 '+cad56.hall.length+' × '+cad56.hall.width+' m':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):passage69?'照片估算 · 净宽 '+cad56.passage.width+' m · 顶板高 '+cad56.passage.ceiling+' m':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
+ $('note50').textContent=isPlan?'示意布局 · 厅廊与包厢尺寸按照片估算':dining71?'照片估算 '+dining71.size+' m':hall70?'帘内估算 '+cad56.hall.length+' × '+cad56.hall.width+' m':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):passage69?'照片估算 · 净宽 '+cad56.passage.width+' m · 顶板高 '+cad56.passage.ceiling+' m':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
  $('table50').hidden=!(isPlan||hall70)
  $('table50').textContent=tables50?'收起试排':'宴席试排'
  $('table50').setAttribute('aria-pressed',String(tables50))
