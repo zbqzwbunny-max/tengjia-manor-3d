@@ -2,7 +2,7 @@
 
 ## 当前网页沙盘 · V65.1
 
-本机和 GitHub 新增 [临窗墙柱及二至四号包厢整改](HANDOFF-65.md)。正式站仍沿用 V65，本次未发布。
+本机和 GitHub 新增 [临窗墙柱及二至四号包厢整改](HANDOFF-65.md)。GitHub 与正式站分开更新，发布前应核对站点版本与既有照片映射。
 
 以公开 GitHub 仓库 `zbqzwbunny-max/tengjia-manor-3d` 的 `main` 为源码基准。[正式沙盘](https://tengjia-manor-tour.nowork-5553.chatgpt.site/) 是唯一对外入口。V65 在 V64 建筑平面上细化侧廊、四号包厢、后厨的材质、照明和器具。室内源码提交为 `1b25f182`，上一版为 `405e3cfc`。Sites 的发布序号和源码版本独立，正式站第 56 版对应 V65。
 
@@ -46,7 +46,7 @@ Windows 安装 Python 3.11 或更新版，双击 Start.cmd，或在仓库目录�
 
 ## 开发与回滚
 
-- Codex 和 Hermes 请打开本仓库根目录。source/template.html 是场景源码，搜索 manorStart42、install50、arrange44、horse(i)、skyModes、csv41 定位启动、室内、布置、马场、天气和询价。建筑和植物由代码建模。15 张 JPEG 在 source 下，根目录外的材质副本仅供查阅。
+- 由 Codex 维护。只在 E 盘主仓库开发，F 盘副本用于备份和恢复。source/template.html 是场景源码，搜索 manorStart42、install50、arrange44、horse(i)、skyModes、csv41 定位启动、室内、布置、马场、天气和询价。建筑和植物由代码建模。15 张 JPEG 在 source 下，根目录外的材质副本仅供查阅。
 - 修改模板或材质后运行 python build.py，再启动检查控制台及浏览器网络请求。dist/index.html 为构建产物，和源文件一并提交。original 下两个预演文件仅供溯源，不参与构建。
 - 在独立工作树检查旧版，例如 `git worktree add --detach ../manor-v64 405e3cfc`。正式站回滚需在 Sites 单独选取已验证的历史版本。
 
