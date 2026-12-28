@@ -2,7 +2,7 @@ from pathlib import Path
 import base64,json,os,csv
 os.chdir(Path(__file__).resolve().parent)
 s=Path('source/template.html').read_text('utf8')
-for name in ('plan','roadside','channel','shell','passage','hall','survey66','details','kitchen','covers','finishes','reference'):
+for name in ('plan','roadside','channel','shell','gates67','passage','hall','survey66','details','kitchen','covers','finishes','reference'):
  token='/* @v56 '+name+' */'
  assert s.count(token)==1,token
  s=s.replace(token,Path('source/v56',name+'.js').read_text('utf8'))

@@ -53,7 +53,7 @@ for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,
  curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),6.22,'#d6b281',PI)
 }
 for(const [a,b] of cad56.gates)
- curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.568,'#d1ac7b',PI,3.086)
+ curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.751,'#d6b281',PI,2.903)
 // 0819/0823. Commercial floor units, wide black top outlet and twin returns.
 function cabinet66(p,z,angle){
  at(xx61(p),.439,zz61(z),angle,()=>{

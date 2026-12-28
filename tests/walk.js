@@ -35,6 +35,40 @@ walk('bridgeTurn','bridgewalk',279,siteY(146.45),383,siteY(146.45))
 walk('lawnWalk','bridgewalk',384,siteY(145.53),1380,siteY(145.53))
 walk('fieldClearance','stageexit',301,siteY(97.65),1572,siteY(97.65))
 walk('bridgeReturn','arrivalhall',279,1166,279,siteY(150))
+// V67. Check the actual independent shutters, including the hall-facing cloth.
+// A closed door is a dynamic obstacle, not a static walkGrid cell.
+roomView50('gateRow')
+const gates67=entrances().filter(d=>d.gate67).sort((a,b)=>a.gate67-b.gate67)
+const settle67=()=>{for(let i=0;i<51;i++)moveThroughDoors(.05,null)}
+settle67()
+if(gates67.length!==5)throw Error('Expected five corridor shutters')
+for(const [i,d] of gates67.entries()){
+ const [a,b]=cad56.gates[i],p=(a+b)*.5
+ const test=(ok,reason)=>{if(!ok)throw Error(d.name+' '+reason)}
+ test(d.name==='宴会厅 D'+(i+1)&&d.kind==='roll'&&!!d.g.setLift67,'shutter missing')
+ test(Math.abs(.8*d.width-(b-a)/28)<.0001,'wrong plan width')
+ test(d.t===(i===1?1:0),'incorrect initial state')
+ test(d.g.children.filter(m=>m.name==='厅内金色布帘').length===2,'curtain')
+ test(!!d.g.getObjectByName('宴会厅画面')===[0,2,4].includes(i),'unverified print')
+ d.lock=false;settle67()
+ test(d.t===0,'failed to close')
+ start(X(p),Z(689));drive('w',0,90)
+ test(pos()[1]>Z(661),'closed gate pass-through')
+ start(X(p),Z(634));drive('w',Math.PI,90)
+ test(pos()[1]<Z(661),'closed gate reverse pass-through')
+ d.lock=true;settle67()
+ test(d.t===1&&d.g.getObjectByName('卷帘底梁').position.y>2.32,'failed to lift')
+ drive('w',Math.PI,55)
+ test(pos()[1]>Z(661),'open gate blocked')
+ d.lock=null
+ start(X(p),Z(693));settle67()
+}
+walk('row67','gateRow',465,692,1420,692)
+if(gates67.some((d,i)=>i!==1&&d.t!==0))throw Error('Side walk triggered a shutter')
+for(const [i,[a,b]] of cad56.gates.entries()){
+ const x=(a+b)/2
+ walk('returnD'+(i+1),'gateInside',x,631,x,691)
+}
 for(const [j,[a,b]] of cad56.gates.entries())walk('D'+(j+1),'corridor',(a+b)/2,689,(a+b)/2,631)
 for(const [j,[a,b]] of cad56.field.entries())walk('field'+j,'banquet',(a+b)/2,204,(a+b)/2,108)
 for(const [k,...row] of [

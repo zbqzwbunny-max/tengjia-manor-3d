@@ -65,6 +65,16 @@ with sync_playwright() as p:
  print("Key R",flush=True)
  page.keyboard.press('r')
  assert abs(position()[0]-x0)<.01
+ # Each dedicated viewpoint must select its own door, including D2 opposite the grille.
+ for i in range(1,6):
+  page.select_option('#select50','gate'+str(i))
+  print('Testing D'+str(i),page.locator('#doorText').text_content(),flush=True)
+  page.wait_for_function("i=>document.querySelector('#doorText').textContent.includes('D'+i)",arg=i,timeout=8000)
+  for state in [i!=2,i==2]:
+   page.keyboard.press('e')
+   page.wait_for_function("([i,state])=>audit56.entrances().some(d=>d.gate67===i&&d.lock===state&&d.t===Number(state))",arg=[i,state],timeout=12000)
+  page.click('#doorMode')
+ print('Five shutter HUD targets, E open/close and automatic reset passed',flush=True)
  page.select_option('#select50','serviceexit')
  print("E control",page.locator("#doorHud").is_visible(),flush=True)
  page.keyboard.press('e')

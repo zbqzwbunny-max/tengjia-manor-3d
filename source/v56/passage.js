@@ -1,30 +1,60 @@
 zone='中廊内景'
 rect61(181,1462,661,725,.41,.433,'#b4b4af','stone50')
 h61(661,181,288,[[221,262,'女厕']],...metal61)
-h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),i===1?'glass':'timber',2.45]),...metal61)
+h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),'roll',2.45]),...metal61)
 h61(725,181,419,[[221,262,'男厕']],...stone61)
 h61(725,1217,1462,[],...stone61)
 // IMG 0717, 0761, 0795, 0809, 0854: fixed lights on a stone base, single lattice entrance.
 for(const [a,b] of [[419,855],[913,1217]])glass61(a,b,725,.99,3.46,oak)
-portal('格栅门 · 左侧大厅',xx61(884),.435,zz61(725),xx61(913)-xx61(855),2.8,'glass',PI)
+portal('格栅门 · 左侧大厅',xx61(884),.435,zz61(725),xx61(913)-xx61(855),2.29,'glass',PI)
+// 0761 / 0826. Three transom lights above the lattice doorway. Bronze
+// framed returns take the two leaves when folded against the hall wall.
+for(const [a,b] of [[828,855],[855,913],[913,940]]){
+ rect61(a,b,724,726,2.808,3.46,'#af9b7d','glass50')
+ for(const p of [a,b])rect61(p-.88,p+.88,723,727,2.755,3.46,'#735033','oak50')
+ for(let k=a+2;k<b-2;k+=3.4)for(let s of [-1,1])
+  stick(xx61(k),2.807,zz61(725),xx61(k+s*2),3.428,zz61(725),.009,'#ba985d')
+ rect61(a,b,723,727,2.714,2.818,'#714729','oak50')
+ rect61(a,b,723,727,3.421,3.46,'#714729','oak50')
+}
 mode='roof'
-rect61(855,913,723,727,3.24,3.46,walnut,'oak50')
 rect61(419,1217,722,728,3.46,7,'#ded7ca')
 rect61(181,1462,661,725,3.62,3.75,'#e0e1dc')
-for(let p=221;p<1462;p+=78)B(xx61(p),3.59,zz61(693),1.28,.06,.24,'#fff3df',0,light)
+for(let p=221;p<1462;p+=78){
+ C(xx61(p),3.522,zz61(693),.052,.177,ivory)
+ O(xx61(p),3.401,zz61(693),.105,.123,.1,'#fff8e5','ball',light)
+}
 mode='main'
-for(const [i,[a,b]] of cad56.gates.entries()){
- board50('D'+(i+1),xx61((a+b)/2),zz61(666),1.04,0,3.15)
- for(const u of [a-5,b+5])B(xx61(u),1.68,zz61(665),.12,2.49,.08,oak,0,'oak50')
-}
+// Corridor side: graphite ribbed metal over a continuous grey skirting.
+// Numeric labels belong to the plan overlay only.
 for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,1587]]){
- for(let i=a+7;i<b-5;i+=12)B(xx61(i),2.07,zz61(664.5),.032,3.31,.047,'#727373')
- rect61(a,b,664,665,.44,.59,walnut,'oak50')
+ for(let i=a+6;i<b-4;i+=9)B(xx61(i),2.344,zz61(664.2),.021,2.66,.024,'#61656b')
+ rect61(a,b,664,664.6,.44,1.033,'#8e8985')
+ rect61(a,b,664.6,665,.44,.494,'#645f5c')
 }
-board50('千人宴会厅',xx61(1110),zz61(666),2.38,0,2.14)
+// 0795, 0810, 0856, 0901. Circular wall placards between shutters.
+for(const [p,label,garden] of [[687,'千人宴会厅',false],[781,'户外草坪婚礼',true],[954,'户外草坪婚礼',true],[1078,'团建',true],[1158,'千人宴会厅',false]]){
+ roundSign67(xx61(p),zz61(665.1),label,garden)
+}
+// Exposed vertical drain and service conduit at the D3 jamb (0854, 0899).
+C(xx61(1027),2.005,zz61(667),.061,3.144,'#dedbd2')
+stick(xx61(1027),3.364,zz61(667),xx61(1027),3.364,zz61(717),.055,'#dedbd2')
+for(const p of [997,1046]){
+ const z=zz61(p===997?677:705)
+ B(xx61(p),.435,z,.502,.006,.47,'#77746d',0,'inox56')
+ for(let j=0;j<10;j++)B(xx61(p),.44,z-.203+j*.045,.471,.004,.009,'#aaa69c')
+}
 board50('女卫生间',xx61(241),zz61(666),1.64,0,2.98)
 board50('男卫生间',xx61(241),zz61(720),1.64,PI,2.98)
-board50('厨房重地',xx61(1517),zz61(667),2.1,0,2.67)
+// 0857–59. The kitchen sign spans the passage, it is not attached to a gate.
+at(xx61(1408),2.976,zz61(693),-PI/2,()=>{
+ B(0,0,0,2.276,.529,.049,'#4d2325')
+ textSign('厨房重地',.229,.113,.031,1.464,.214)
+ textSign('闲人免进',.229,-.126,.031,1.464,.214)
+ item('cyl',-.811,0,.046,.209,.028,.209,'#aa3528',[PI/2,0,0])
+ item('cyl',-.811,0,.064,.166,.023,.166,'#ede7d7',[PI/2,0,0])
+ B(-.811,0,.087,.392,.039,.021,'#aa3528',[0,0,-.77])
+})
 v61(288,222,661,[],...metal61)
 // IMG 0805. Line the washroom face without changing the stage-side metal wall.
 rect61(284,284.95,225,658,.433,3.534,'#e0e2df','panel56')

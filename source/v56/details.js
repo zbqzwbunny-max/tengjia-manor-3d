@@ -346,7 +346,7 @@ zone='白顶内景'
  }
  // 0795/0809: short linked seats sit against the metal wall, clear of D2 and D3.
  zone='中廊内景'
- for(const p of [736,1105]){
+ for(const p of [736]){
   for(let j=-1;j<=1;j++){
    const x=X(p)+.677*j,z=Z(673)
    B(x,.896,z,.612,.079,.466,'#b4884a',0,'oak50')

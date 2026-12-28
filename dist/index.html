@@ -2958,12 +2958,159 @@ B(0,1.19,-.18,1.73,.59,2.42,'#37454b');B(0,1.53,-.18,1.74,.13,2.33,c)
 B(0,1.233,1.15,1.69,.13,.88,'#4b5e66',[.78,0,0])
 for(let k of [-1,1]){for(let j of [-1,1])item('cyl',k*.93,.39,1.39*j,.366,.23,.366,'#302f2c',[0,0,PI/2]);B(k*.66,.694,2.23,.43,.174,.07,'#f9edd3');B(k*.66,.69,-2.23,.45,.17,.065,'#af3024')}
 })}
+// IMG 0797, 0796, 0900, 0857–58. Five independent shutters on the hall wall.
+// The lattice doorway on the opposite wall is a separate portal. Units before
+// normalizeSite8 are plan units in X/Z and metres in Y.
+const gatePrint67={}
+const gateMaps67=new Map()
+function gatePhoto67(id){
+ if(gateMaps67.has(id))return gateMaps67.get(id)
+ const src=gatePrint67[id]||(/^https?:$/.test(location.protocol)&&['localhost','127.0.0.1'].includes(location.hostname)?'/reference56/'+id+'.jpg':null)
+ if(!src)return null
+ const map=new T.TextureLoader().load(src,()=>{dirty=true},undefined,()=>{
+  // A checkout without the local album still has the shutter and lettering.
+  for(const m of map.faces67){m.map=null;m.color.set('#913e33');m.needsUpdate=true}
+  delete map.faces67;dirty=true
+ })
+ map.colorSpace=T.SRGBColorSpace
+ map.faces67=[]
+ gateMaps67.set(id,map)
+ return map
+}
+// Only the legible headings are redrawn. Phone numbers and portraits are
+// deliberately omitted. No photo is read for these corridor decals.
+function roundSign67(x,z,title,garden){
+ if(!web)return
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512
+ const g=canvas.getContext('2d'),fill=g.createLinearGradient(0,0,0,512)
+ fill.addColorStop(0,garden?'#486c99':'#5d402c');fill.addColorStop(.47,garden?'#486333':'#3a251b');fill.addColorStop(1,'#17271f')
+ g.fillStyle=fill;g.fillRect(0,0,512,512)
+ for(let j=0;j<114;j++){
+  g.fillStyle=garden?['#65854e','#718338','#314a28'][j%3]:['#b1824a','#f8ca78','#866b4e'][j%3]
+  g.globalAlpha=.42;g.beginPath();g.arc((j*131)%512,36+(j*67)%178,garden?9+j%27:1+j%5,0,tau);g.fill()
+ }
+ g.globalAlpha=1;g.strokeStyle='#ded4b9';g.lineWidth=5;g.beginPath();g.arc(256,256,253,0,tau);g.stroke()
+ g.textAlign='center';g.fillStyle='#ffe6b2';g.font='bold 34px SimSun';g.fillText('滕家庄园',256,159)
+ g.fillStyle='#fff';g.font='bold 75px Microsoft YaHei';g.fillText(title,256,289,457)
+ g.fillStyle='#d1a56e';g.fillRect(71,319,370,19)
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ const m=new T.Mesh(new T.CircleGeometry(1,64),new T.MeshBasicMaterial({map}))
+ m.scale.set(.526,.421,1);m.position.set(x,2.094,z);m.applyMatrix4(local)
+ m.userData={zone,mode};world.add(m)
+}
+function hallGate67(frame,x,y,z,w,h,index){
+ const open=index===2,iv='#eeeae1',trim='#acaaa2',shadow='#534f48'
+ const mat=new T.MeshStandardMaterial({color:iv,roughness:.58,metalness:.11,side:T.DoubleSide})
+ const parts=[]
+ // Move the ridges vertically and clip them at the drum. Scaling the whole
+ // sheet would squeeze the printed photograph and the pitch of the strips.
+ function sheet(name,geo,material){
+  const m=new T.Mesh(geo,material)
+  m.name=name;m.castShadow=true;m.receiveShadow=true;frame.add(m)
+  m.frustumCulled=false
+  parts.push([m,geo.attributes.position.array.slice()])
+  return m
+ }
+ at(x,y,z,0,()=>{
+  for(let s of [-1,1]){
+   B(s*(w/2+.029),h/2,.135,.073,h,.106,iv,0,'inox56')
+   B(s*(w/2-.005),h/2,.163,.015,h,.022,shadow)
+   B(s*(w/2+.016),h/2,-.011,.047,h,.226,trim)
+   B(s*(w/2+.104),h+.141,.171,.052,.295,.284,'#969892',0,'inox56')
+   for(let i=-1;i<=1;i++)B(s*(w/2+.131),h+.139+i*.071,.183,.012,.014,.187,shadow)
+  }
+  item('cyl',0,h+.142,.167,.133,w+.189,.133,'#e1dfd5',[0,0,PI/2],'inox56')
+  B(0,h+.018,.235,w+.15,.069,.125,iv)
+  B(0,h-.021,.276,w+.137,.014,.037,trim)
+  for(let k of [-1,1])B(k*w*.288,h+.168,.298,.076,.059,.024,'#c4c2ba')
+  // D2 has no raised timber threshold. Its alarm light faces the banquet room.
+  if(open){
+   B(0,h+.645,-.34,.255,.143,.076,iv)
+   for(let s of [-1,1])item('cyl',s*.087,h+.757,-.34,.049,.073,.049,iv,[PI/2,0,0])
+  }
+ })
+ const n=Math.round(h/.058),geo=new T.PlaneGeometry(w,1,1,n*3)
+ for(let i=0;i<=n*3;i++)for(let k=0;k<2;k++){
+  geo.attributes.position.setXYZ(2*i+k,(k-.5)*w,h*(1-i/(3*n)),[.113,.131,.13][i%3])
+ }
+ geo.computeVertexNormals()
+ sheet('白色横向卷片',geo,mat)
+ const rail=new T.Mesh(new T.BoxGeometry(w,.049,.086),new T.MeshStandardMaterial({color:trim}))
+ rail.name='卷帘底梁';rail.position.set(0,.026,.141);frame.add(rail)
+ // UV projection of the *printed panel only*, using the local preview. No
+ // private image is put in dist. D4 has no confirmed artwork. D2 is raised.
+ if(web&&[1,3,5].includes(index)){
+  const kitchen=index===5,id=kitchen?'0858':index===1?'0797':'0900'
+  const tex=gatePhoto67(id),width=w*(index===1?.72:.91)
+  const top=h*(kitchen?.948:index===1?.79:.821),bottom=h*(kitchen?.284:index===1?.294:.181)
+  const panel=new T.PlaneGeometry(width,top-bottom,24,32)
+  panel.translate(0,(top+bottom)/2,.137)
+  // Four corners in the 724 x 543 preview coordinate system. Projective
+  // interpolation keeps the ceiling and tables aligned across the oblique view.
+  const [a,b,c,d]=index===1?[[414,222],[497,184],[492,378],[415,304]]:kitchen?[[8,151],[431,232],[453,474],[9,538]]:[[205,89],[535,46],[475,534],[204,364]]
+  const dx=b[0]-c[0],dy=b[1]-c[1],ex=d[0]-c[0],ey=d[1]-c[1]
+  const sx=a[0]-b[0]+c[0]-d[0],sy=a[1]-b[1]+c[1]-d[1],det=dx*ey-dy*ex
+  const q=(sx*ey-sy*ex)/det,r=(dx*sy-dy*sx)/det
+  const uv=panel.attributes.uv
+  for(let i=0;i<uv.count;i++){
+   const u=uv.getX(i),v=1-uv.getY(i)
+   const atUV=j=>(a[j]*(1-u-v)+u*b[j]*(1+q)+v*d[j]*(1+r))/(1+q*u+r*v)
+   uv.setXY(i,atUV(0)/724,1-atUV(1)/543)
+  }
+  const ink=new T.MeshBasicMaterial({map:tex,color:tex?'#fffaf5':'#913e33'})
+  if(tex)tex.faces67.push(ink)
+  sheet('宴会厅画面',panel,ink)
+  const lettering=(str,Y,W,H,color)=>{
+   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160
+   const ctx=canvas.getContext('2d')
+   ctx.font='bold 125px SimSun,serif';ctx.textAlign='center';ctx.textBaseline='middle'
+   ctx.fillStyle=color;ctx.fillText(str,384,86,746)
+   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+   const label=new T.PlaneGeometry(W,H,1,12);label.translate(0,Y,.145)
+   sheet('卷帘印字',label,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+  }
+  if(!kitchen||!tex)lettering('千人宴会大厅',h*(index===1?.853:.884),width*.92,.214,'#9c3024')
+  if(!tex&&!kitchen)lettering('滕家庄园',h*.249,width*.54,.151,'#9c3024')
+ }
+ // 0826 and 0833. The hall sees pleated curtains, never bare wooden doors.
+ const curtains=[]
+ for(let s of [-1,1]){
+  const folds=16,cloth=new T.PlaneGeometry(1,h,folds*4,1)
+  for(let i=0;i<cloth.attributes.position.count;i++){
+   const u=cloth.attributes.uv.getX(i)
+   cloth.attributes.position.setXYZ(i,s*u,h*cloth.attributes.uv.getY(i),-.229+.035*sin(tau*u*folds))
+  }
+  cloth.computeVertexNormals()
+  const curtain=new T.Mesh(cloth,new T.MeshStandardMaterial({color:'#d6b281',side:T.DoubleSide,roughness:1}))
+  curtain.name='厅内金色布帘';curtain.position.x=-s*(w*.5+.132)
+  curtain.receiveShadow=true;curtain.castShadow=true;frame.add(curtain);curtains.push(curtain)
+ }
+ frame.setLift67=f=>{
+  const lift=f*(h-.042)
+  rail.position.y=lift+.026
+  for(const [mesh,src] of parts){
+   const attr=mesh.geometry.attributes.position
+   for(let j=1;j<src.length;j+=3)attr.array[j]=Math.min(h,src[j]+lift)
+   attr.needsUpdate=true
+   mesh.visible=lift+src[src.length-2]<h
+  }
+  for(const c of curtains)c.scale.x=.132+w*.5*(1-f)
+ }
+ frame.setLift67(open?1:0)
+}
+
 function portal(name,x,y,z,width,height,kind='timber',rot=0,finish='#745238'){
  // IMG 0915 / 0922: seven transparent strips below the white roll housing.
  const strip64=name==='廊桥 · 室内入口',grille64=name==='前台小仓库'
  const frame=new T.Group(),double=kind==='glass'||kind==='pair',slide=kind==='roll',thick=.074
  frame.userData={zone,mode,type:'portal',door:{name,width,height,kind}}
  frame.name=name;frame.rotation.y=rot;frame.position.set(x,y,z);frame.applyMatrix4(local);world.add(frame)
+ const gate=/^宴会厅 D([1-5])$/.exec(name)
+ if(gate){
+  frame.userData.door.gate67=+gate[1]
+  return hallGate67(frame,x,y,z,width,height,+gate[1])
+ }
+ if(name==='格栅门 · 左侧大厅')frame.userData.door.grille67=true
  at(x,y,z,rot,()=>{
  let m=grille64?'#766e5e':name.startsWith('厕位')?'#4a4039':strip64?'#dcdedc':kind==='metal63'?'#595c59':slide?'#69716d':kind==='glass'?'#775b3d':'#594535'
  for(let k of [-1,1])B(k*(width/2+.042),height/2,0,.095,height+.06,.18,m)
@@ -2986,8 +3133,13 @@ function portal(name,x,y,z,width,height,kind='timber',rot=0,finish='#745238'){
  }
  if(name.includes('左侧大厅')){
   panel(a,.21,0,wide,.42,.085,'#63492e')
-  for(let i=-2;i<=2;i++)panel(a+i*wide/6,h/2+.17,0,.016,h-.52,.038,'#bd9357')
-  for(let i=0;i<9;i++)panel(a,.45+i*.19,0,wide,.016,.038,'#bd9357')
+  for(let i=-3;i<=3;i++)panel(a+i*wide/8,h/2+.17,0,.013,h-.52,.038,'#d1b473')
+  for(let i=0;i<12;i++)panel(a,.45+i*(h-.64)/12,0,wide,.014,.038,'#d1b473')
+  panel(a,.218,.048,wide-.179,.264,.018,'#896239')
+  for(let j=-2;j<=2;j++)for(let s of [-1,1]){
+   let m=new T.Matrix4().makeRotationZ(s*.431).scale(V(.014,.318,.038))
+   blocks.push([m.setPosition(a+j*wide*.142+s*.062,h-.243,0),'#d2b87e'])
+  }
  }else panel(a,1.8,0,wide,.058,.06,'#ece0ba')
   }else if(grille64){
   panel(a,.46,0,wide,.917,.068,'#777771')
@@ -4789,7 +4941,7 @@ zone='白顶内景'
  }
  // 0795/0809: short linked seats sit against the metal wall, clear of D2 and D3.
  zone='中廊内景'
- for(const p of [736,1105]){
+ for(const p of [736]){
   for(let j=-1;j<=1;j++){
    const x=X(p)+.677*j,z=Z(673)
    B(x,.896,z,.612,.079,.466,'#b4884a',0,'oak50')
@@ -5065,30 +5217,60 @@ mode='main'
 zone='中廊内景'
 rect61(181,1462,661,725,.41,.433,'#b4b4af','stone50')
 h61(661,181,288,[[221,262,'女厕']],...metal61)
-h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),i===1?'glass':'timber',2.45]),...metal61)
+h61(661,288,1587,cad56.gates.map(([a,b],i)=>[a,b,'宴会厅 D'+(i+1),'roll',2.45]),...metal61)
 h61(725,181,419,[[221,262,'男厕']],...stone61)
 h61(725,1217,1462,[],...stone61)
 // IMG 0717, 0761, 0795, 0809, 0854: fixed lights on a stone base, single lattice entrance.
 for(const [a,b] of [[419,855],[913,1217]])glass61(a,b,725,.99,3.46,oak)
-portal('格栅门 · 左侧大厅',xx61(884),.435,zz61(725),xx61(913)-xx61(855),2.8,'glass',PI)
+portal('格栅门 · 左侧大厅',xx61(884),.435,zz61(725),xx61(913)-xx61(855),2.29,'glass',PI)
+// 0761 / 0826. Three transom lights above the lattice doorway. Bronze
+// framed returns take the two leaves when folded against the hall wall.
+for(const [a,b] of [[828,855],[855,913],[913,940]]){
+ rect61(a,b,724,726,2.808,3.46,'#af9b7d','glass50')
+ for(const p of [a,b])rect61(p-.88,p+.88,723,727,2.755,3.46,'#735033','oak50')
+ for(let k=a+2;k<b-2;k+=3.4)for(let s of [-1,1])
+  stick(xx61(k),2.807,zz61(725),xx61(k+s*2),3.428,zz61(725),.009,'#ba985d')
+ rect61(a,b,723,727,2.714,2.818,'#714729','oak50')
+ rect61(a,b,723,727,3.421,3.46,'#714729','oak50')
+}
 mode='roof'
-rect61(855,913,723,727,3.24,3.46,walnut,'oak50')
 rect61(419,1217,722,728,3.46,7,'#ded7ca')
 rect61(181,1462,661,725,3.62,3.75,'#e0e1dc')
-for(let p=221;p<1462;p+=78)B(xx61(p),3.59,zz61(693),1.28,.06,.24,'#fff3df',0,light)
+for(let p=221;p<1462;p+=78){
+ C(xx61(p),3.522,zz61(693),.052,.177,ivory)
+ O(xx61(p),3.401,zz61(693),.105,.123,.1,'#fff8e5','ball',light)
+}
 mode='main'
-for(const [i,[a,b]] of cad56.gates.entries()){
- board50('D'+(i+1),xx61((a+b)/2),zz61(666),1.04,0,3.15)
- for(const u of [a-5,b+5])B(xx61(u),1.68,zz61(665),.12,2.49,.08,oak,0,'oak50')
-}
+// Corridor side: graphite ribbed metal over a continuous grey skirting.
+// Numeric labels belong to the plan overlay only.
 for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,1587]]){
- for(let i=a+7;i<b-5;i+=12)B(xx61(i),2.07,zz61(664.5),.032,3.31,.047,'#727373')
- rect61(a,b,664,665,.44,.59,walnut,'oak50')
+ for(let i=a+6;i<b-4;i+=9)B(xx61(i),2.344,zz61(664.2),.021,2.66,.024,'#61656b')
+ rect61(a,b,664,664.6,.44,1.033,'#8e8985')
+ rect61(a,b,664.6,665,.44,.494,'#645f5c')
 }
-board50('千人宴会厅',xx61(1110),zz61(666),2.38,0,2.14)
+// 0795, 0810, 0856, 0901. Circular wall placards between shutters.
+for(const [p,label,garden] of [[687,'千人宴会厅',false],[781,'户外草坪婚礼',true],[954,'户外草坪婚礼',true],[1078,'团建',true],[1158,'千人宴会厅',false]]){
+ roundSign67(xx61(p),zz61(665.1),label,garden)
+}
+// Exposed vertical drain and service conduit at the D3 jamb (0854, 0899).
+C(xx61(1027),2.005,zz61(667),.061,3.144,'#dedbd2')
+stick(xx61(1027),3.364,zz61(667),xx61(1027),3.364,zz61(717),.055,'#dedbd2')
+for(const p of [997,1046]){
+ const z=zz61(p===997?677:705)
+ B(xx61(p),.435,z,.502,.006,.47,'#77746d',0,'inox56')
+ for(let j=0;j<10;j++)B(xx61(p),.44,z-.203+j*.045,.471,.004,.009,'#aaa69c')
+}
 board50('女卫生间',xx61(241),zz61(666),1.64,0,2.98)
 board50('男卫生间',xx61(241),zz61(720),1.64,PI,2.98)
-board50('厨房重地',xx61(1517),zz61(667),2.1,0,2.67)
+// 0857–59. The kitchen sign spans the passage, it is not attached to a gate.
+at(xx61(1408),2.976,zz61(693),-PI/2,()=>{
+ B(0,0,0,2.276,.529,.049,'#4d2325')
+ textSign('厨房重地',.229,.113,.031,1.464,.214)
+ textSign('闲人免进',.229,-.126,.031,1.464,.214)
+ item('cyl',-.811,0,.046,.209,.028,.209,'#aa3528',[PI/2,0,0])
+ item('cyl',-.811,0,.064,.166,.023,.166,'#ede7d7',[PI/2,0,0])
+ B(-.811,0,.087,.392,.039,.021,'#aa3528',[0,0,-.77])
+})
 v61(288,222,661,[],...metal61)
 // IMG 0805. Line the washroom face without changing the stage-side metal wall.
 rect61(284,284.95,225,658,.433,3.534,'#e0e2df','panel56')
@@ -5210,7 +5392,7 @@ for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,
  curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),6.22,'#d6b281',PI)
 }
 for(const [a,b] of cad56.gates)
- curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.568,'#d1ac7b',PI,3.086)
+ curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.751,'#d6b281',PI,2.903)
 // 0819/0823. Commercial floor units, wide black top outlet and twin returns.
 function cabinet66(p,z,angle){
  at(xx61(p),.439,zz61(z),angle,()=>{
@@ -7234,7 +7416,7 @@ let yaw=0,pitch=0,eye=V(),drag=null
 // Only horizontal coordinates use the historical site grid. Y is already metres.
 const adultEye55=1.75-.12
 function walkProjection55(){
- const vfov=Math.max(44,Math.min(68,360/Math.PI*Math.atan(Math.tan(40*Math.PI/180)/cam.aspect)))
+ const vfov=/^gate[1-5]$/.test(room50)?68:Math.max(44,Math.min(68,360/Math.PI*Math.atan(Math.tan(40*Math.PI/180)/cam.aspect)))
  if(Math.abs(cam.fov-vfov)>1e-6){cam.fov=vfov;cam.updateProjectionMatrix();dirty=true}
 }
 const surfaces55=new Map()
@@ -9334,7 +9516,11 @@ function entrances(){
  let roots=[world,...meshes],items=[]
  for(let root of roots)if(root.visible)for(let g of (root===world?staticDoors56:root.children))if(g.visible&&g.userData.door){
  let rec=doorState.get(g)
- if(!rec){rec={g,...g.userData.door,t:0,lock:null,open:false,auto:false,delay:0};doorState.set(g,rec)}
+ if(!rec){
+  const initial=g.userData.door.gate67===2||!!g.userData.door.grille67
+  rec={g,...g.userData.door,t:g.userData.door.gate67===2?1:0,lock:null,open:initial,auto:initial,delay:0}
+  doorState.set(g,rec)
+ }
  items.push(rec)
  }
  return items
@@ -9355,12 +9541,27 @@ function moveThroughDoors(dt,prior){
  let p=f38.point.copy(camPoint).applyMatrix4(f38.inv),b=f38.pos,scale=f38.scale,n=Math.abs(p.z)*scale.z,l=Math.abs(p.x)*scale.x
  let nearDist=Math.hypot(n,Math.max(0,l-d.width*scale.x*.5))
  let facing=Math.abs(p.y)<d.height+1.7
- if(walking&&facing&&nearDist<(room50&&d.kind==="roll"&&/深色舞台|后厨/.test(d.name)?9.4:3.4)&&l<d.width*scale.x*.5+1.1){d.auto=true;d.delay=.78}
+ // A side-on corridor walk must not lift an entire row of shutters.
+ // The aligned pair seen open in 0826 is the default, not a permanent lock.
+ if(d.gate67||d.grille67){
+  const approaching=walking&&prior&&facing&&n<1.95&&l<d.width*scale.x*.5+.22&&
+   Math.abs(prior.z-b.z)>n+.00001&&Math.abs(eye.z-prior.z)>Math.abs(eye.x-prior.x)*.49
+  if(d.gate67===2||d.grille67)d.auto=true
+  else if(approaching||walking&&facing&&n<.37&&l<d.width*scale.x*.5){d.auto=true;d.delay=.94}
+  else{d.delay=Math.max(0,d.delay-dt);if(!d.delay)d.auto=false}
+ }else if(walking&&facing&&nearDist<(room50&&d.kind==="roll"&&/深色舞台|后厨/.test(d.name)?9.4:3.4)&&l<d.width*scale.x*.5+1.1){d.auto=true;d.delay=.78}
  else if(!walking||nearDist>4.9||l>d.width*scale.x*.5+1.8){
  d.delay=Math.max(0,d.delay-dt);if(d.delay<=0)d.auto=false
  }
  if(walking&&nearDist<(room50?(d.kind==='roll'&&/深色舞台|后厨/.test(d.name)?4.4:3.35):6.4)&&facing&&l<d.width*scale.x*.5+2.3){
  let rank=nearDist+.25*l+(room50&&Math.sin(yaw)*(b.x-eye.x)+Math.cos(yaw)*(b.z-eye.z)>.5?2:0)+.35*(Math.sin(yaw)*(b.x-eye.x)+Math.cos(yaw)*(b.z-eye.z))
+ // Intersect the sight line with the actual aperture. At an oblique angle
+ // both doors can be ahead of the eye even when the grille is out of view.
+ if(d.gate67||d.grille67){
+  const c=Math.cos(yaw),t=(eye.z-b.z)/c
+  if(Math.abs(c)>.05&&t>0&&Math.abs(b.x-eye.x+Math.sin(yaw)*t)<d.width*scale.x*.5+.04)rank-=3
+  else if(t<0)rank+=2
+ }
  if(rank<score){best=d;score=rank}
  }
  let occupied=walking&&facing&&insideDoor(d,p)
@@ -9370,7 +9571,8 @@ function moveThroughDoors(dt,prior){
  d.t=T.MathUtils.clamp(d.t+(d.open?1:-1)*dt/(d.kind==='roll'?1.25:.74),0,1)
  let eased=d.t*d.t*(3-2*d.t)
  if(d.t!==old){
- for(let wing of g.children)if(d.kind==='roll'){wing.position.y=d.height*eased;wing.scale.y=Math.max(.002,1-eased)}else wing.rotation.y=-wing.userData.hinge*eased*1.54
+ if(d.gate67)g.setLift67(eased)
+ else for(let wing of g.children)if(d.kind==='roll'){wing.position.y=d.height*eased;wing.scale.y=Math.max(.002,1-eased)}else wing.rotation.y=-wing.userData.hinge*eased*(d.grille67?3.075:1.54)
  dirty=true;doorDirty=true
  }
  if(walking&&prior&&facing&&nearDist<1.5&&Math.abs(p.x)<d.width*.5+.05&&eased<(d.kind==='roll'?.69:.79)){
@@ -9424,6 +9626,7 @@ function hitDoor(e){
 }
 function atEntry(i){
  let d=entrances()[i];if(!d)return
+ if(d.gate67){roomView50('gate'+d.gate67);return}
  if(walking)stopWalk();if(reviewing)leaveReview()
  let g=d.g;g.updateWorldMatrix(true,true)
  let center=g.localToWorld(V(0,0,0)),start=g.localToWorld(V(0,0,d.name.startsWith('河侧白房')?4.22:d.name.endsWith('庭院侧')?2.18:d.kind==='glass'?5.7:4.55))
@@ -9625,6 +9828,7 @@ const herbs=(()=>{
 
 let roof8={gray:false,white:false},auditProps8=false,rearProps8=true,dimIndex8=-1
 function doorCaption8(n){
+ if(/^宴会厅 D[1-5]$/.test(n))return n+' · 卷帘门'
  if(n.startsWith('河侧白房'))return n.replace('河侧白房 · ','白房')+' · 用途待核'
  if(n.startsWith('白顶楼'))return '白顶楼 · 草坪侧门'
  if(n.startsWith('路侧附房'))return n+' · 用途待核'
@@ -14028,6 +14232,13 @@ const rooms50={
  stageexit:view61('深色舞台出口',331,188,153,188,-.02),
  stageoutside:view61('主路回看舞台',124,188,422,188,-.02),
  woodbay:view61('一号包厢',1184,958,1459,956,.062),
+ gate1:view61('D1 · 卫生间侧卷帘',659,710,611,661,-.081),
+ gate2:view61('D2 · 主通口',824,712,867,661,-.053),
+ gate3:view61('D3 · 宴会厅卷帘',949,713,998,661,-.086),
+ gate4:view61('D4 · 宴会厅卷帘',1146,712,1198,661,-.092),
+ gate5:view61('D5 · 厨房侧卷帘',1295,713,1345,661,-.086),
+ gateInside:view61('D2 · 厅内看格栅门',884,518,884,740,.035),
+ gateRow:view61('中廊 · 朝厨房',843,694,1289,675,.021),
  mainentry:view61('格栅门与 D2',884,804,884,594),
  fishbridge:['廊桥与金鱼池']
 }
@@ -14096,7 +14307,7 @@ function roomView50(key){
  const isPlan=key==='inside',out=key==='fishbridge'
  const [name,x,z,tx,tz,p]=rooms50[key]
  $('select50').value=key
- $('note50').textContent=isPlan?'新版分区草图 · 宴会桌 Ø1.60 m · 外框待复测':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
+ $('note50').textContent=isPlan?'新版分区草图 · 宴会桌 Ø1.60 m · 外框待复测':key==='gate4'?'D4 · 白色卷帘 · 图案待核 · E 开关门':/^gate[1-5]$/.test(key)?'白色卷帘 · E 开关门 · P 实景对照':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
  $('table50').hidden=!(isPlan||key==='banquet'||key==='reversehall')
  $('table50').textContent=tables50?'收起试排':'宴席试排'
  $('table50').setAttribute('aria-pressed',String(tables50))
@@ -14109,7 +14320,7 @@ function roomView50(key){
   yaw=Math.atan2((x-tx)*.8,(z-tz)*.9);pitch=p||0
    walkProjection55()
   step(0);stand55(0);cam.position.copy(eye)
-  if(['serviceexit','stageexit','stageoutside'].includes(key)){
+  if(key.startsWith('gate')||key==='mainentry'||['serviceexit','stageexit','stageoutside'].includes(key)){
    for(let i=0;i<27;i++)moveThroughDoors(.05,null)
   }
  }
@@ -14136,6 +14347,8 @@ const shots56={
  private4:[715,716,704,705,706,707,708,709,710,711,712,713,714,718],
  private3:[742,743,744,745,746,747,748,749,750,751,752,728,729,730,731,732,733,734,735,736,737,738,739,740,741],
  private2:[758,757,759,756,760],
+ gate1:[797,795,809],gate2:[796,901,826,761],gate3:[900,854,899,897,896],
+ gate4:[856,895,854],gate5:[858,857,856],gateInside:[826,833,825,761],gateRow:[796,810,854,856],
  corridor:[795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,810,854,856,896,897,898,899,900,901],
  banquet:[828,830,834,835,836,837,838,839,840,841,842,846,847,848,849,850,851,852,853,702,703,829,831,832,833],
  reversehall:[815,816,811,812,813,814,817,818,819,820,821,822,823,824,825,826,827,843,844,845,944,945],
@@ -14191,7 +14404,7 @@ function comparePhoto56(){
   if(!list.length){show(false);return}
   cur=(cur+delta+list.length)%list.length
   const n=String(list[cur]).padStart(4,'0')
-  label.textContent='实景 '+n+' · '+(cur+1)+' / '+list.length
+  label.textContent=(id==='gate4'?'邻段参考 ':'实景 ')+n+' · '+(cur+1)+' / '+list.length
   img.hidden=false
   img.onerror=()=>{img.hidden=true;label.textContent='未连接本机相册'}
   if(id==='album'){
@@ -14249,7 +14462,7 @@ function install50(){
   if(walking)safeStand();dirty=true
  }
  for(let [name,x,z,key,out] of [
- ...cad56.gates.map(([a,b],i)=>['D'+(i+1),cad56.px((a+b)/2),cad56.pz(654)]),
+ ...cad56.gates.map(([a,b],i)=>['D'+(i+1),cad56.px((a+b)/2),cad56.pz(654),'gate'+(i+1)]),
  ...[['女厕',235,445],['男厕',235,913,'publicWC'],['小仓库',350,752],['前台',259,1191,'reception'],['包厢走廊',627,752,'privatelane'],
  ['四号包厢',404,946,'private4'],['三号包厢',609,937,'private3'],['二号包厢',770,937,'private2'],['一号包厢',1340,878,'woodbay'],
  ['主路出口',242,190,'stageexit'],['河侧门',1745,569,'serviceexit'],['冰库',1669,282,'iceRoom'],['洗菜区',1669,523,'washprep'],['冷菜保鲜区',1645,1168,'coldRoom'],
