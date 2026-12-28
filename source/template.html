@@ -3583,8 +3583,8 @@ function shade50(x,z,y){
 function table50(x,z,kind,cover){
  // The dining mesh is dimensioned in metres. level8(...,1) cancels the legacy X/Z scale.
  const hall=kind===2, timber=kind===0, blue=kind===3, room=kind===1
- const R=blue?.975:room?.90:.80, floor=(room||blue)?.45:.432
- const top=floor+.76, skirt=cover||(hall?'#e4bf92':blue?'#b58559':'#617594')
+ const R=hall?cad56.hall.table/2:blue?.975:room?.90:.80, floor=hall?cad56.hall.floor:(room||blue)?.45:.432
+ const top=floor+(hall?cad56.hall.top:.76), skirt=cover||(hall?'#eed1aa':blue?'#b58559':'#617594')
  // A single bevelled pad mesh is reused by every seat and upholstered back.
  if(!shapes.pad53){
   const pad=new T.CylinderGeometry(1,1,1,12,3),p=pad.attributes.position
@@ -3616,9 +3616,9 @@ function table50(x,z,kind,cover){
     return [r*sin(a),top-.015-v*(.705+.009*cos(phase)+.006*sin(a*6)),r*cos(a)]
    },0,0,0,skirt,0,'fabric50')
   }
-  C(0,top-.018,0,R,.036,timber?'#ad7945':skirt,'round50',room||blue?'damask66':undefined)
+  C(0,top-.018,0,R,.036,timber?'#ad7945':skirt,'round50',room||blue||hall?'damask66':undefined)
   // Glass lazy Susan, a slim polished edge and a brass central bearing.
-  const turn=R*.59
+  const turn=hall?cad56.hall.turn/2:R*.59
   if(blue){
    item('loop50',0,top+.027,0,turn-.009,.21,turn-.009,'#91b2ad',0,'glass50')
    item('loop50',0,top+.024,0,.156,.21,.156,'#dda655',0,'inox56')
@@ -3632,10 +3632,11 @@ function table50(x,z,kind,cover){
   C(0,top+.013,0,.163,.024,'#b38b42','round50')
   C(0,top+.027,0,turn,.014,'#bacdbd','round50','glass50')
   C(0,top+.026,0,.085,.009,'#ebe1b6','cyl')
-  for(let i=0;i<10;i++)at(0,floor,0,i*tau/10,()=>{
-   const d=R+.269+.013*sin(i*4+x),back=d+.205
+  const count=hall?cad56.hall.chairs:10
+  for(let i=0;i<count;i++)at(0,floor,0,i*tau/count,()=>{
+   const d=R+(hall?.242:.269)+.013*sin(i*4+x),back=d+.205
    const frame=room?'#62402d':'#c1c4c7',upholstery=blue?'#254298':room?'#9e7144':'#fff8e9'
-   item('pad53',0,.452,d,.227,.072,.212,upholstery)
+   item('pad53',0,hall?cad56.hall.seat-.036:.452,d,.227,.072,.212,upholstery)
    if(blue){
     cloth('seatcover53',48,3,(u,v)=>{
      const a=tau*u,X=sin(a),Z=cos(a),f=(.217+.017*v+.008*v*sin(a*16))/Math.pow(X**6+Z**6,1/6)
@@ -3654,7 +3655,7 @@ function table50(x,z,kind,cover){
     B(0,.583,back+.036,.417,.061,.022,'#38579c',0,'fabric50')
     return
    }
-   B(0,.405,d,.421,.036,.384,frame)
+   B(0,hall?.372:.405,d,.421,.036,.384,frame)
    for(const s of [-1,1]){
     stick(.199*s,.001,d-.194,.18*s,.41,d-.168,.016,frame)
     stick(.195*s,.001,back+.012,.193*s,.411,back-.02,.016,frame)
@@ -3670,6 +3671,7 @@ function table50(x,z,kind,cover){
     B(0,.556,back-.008,.395,.024,.024,frame)
     for(let s=-2;s<=2;s++)B(s*.063,.729,back+.005,.015,.33,.016,frame,[.075,0,-s*.036])
     for(let s=-1;s<=1;s++)B(.132*s,.893+.026*(1-Math.abs(s)),back+.017,.145,.052,.028,frame,[0,0,-s*.2])
+    if(hall)for(let k=-2;k<=2;k++)O(.089*k,cad56.hall.back-.027-.009*Math.abs(k),back+.023,.056,.035,.017,frame,'ball','inox56')
    }
   })
  },1)
@@ -5826,9 +5828,15 @@ function walkProjection55(){
 }
 const surfaces55=new Map()
 function indexSurface55(a,zone,g){
- const w=Math.abs(a[0]),d=Math.abs(a[10]),top=a[13]+a[5]*.5
- if(a[5]<=0||top<.015||top>(zone==='光伏内景'?.9:.46)||Math.abs(a[1])+Math.abs(a[2])+Math.abs(a[6])+Math.abs(a[8])+Math.abs(a[9])>.001)return
- if(Math.max(w,d)<1.55||Math.min(w,d)<.32||w*d<1.05)return
+ // Runway steps turn through 90 degrees. Their plan extents are the
+ // off-diagonal X/Z terms. Continue excluding arbitrary sloped surfaces.
+ const step70=zone==='光伏内景'&&Math.abs(a[5]-.048)<.0001
+ const swap70=step70&&Math.abs(a[0])+Math.abs(a[10])<.001
+ const w=Math.abs(a[swap70?8:0]),d=Math.abs(a[swap70?2:10]),top=a[13]+a[5]*.5
+ if(a[5]<=0||top<.015||top>(zone==='光伏内景'?.9:.46)||Math.abs(a[1])+Math.abs(a[6])+Math.abs(a[9])>.001)return
+ if(!swap70&&Math.abs(a[2])+Math.abs(a[8])>.001)return
+ const tread70=step70&&Math.min(w,d)>.32&&Math.max(w,d)>1.25
+ if(!tread70&&(Math.max(w,d)<1.55||Math.min(w,d)<.32||w*d<1.05))return
  if(['车辆','岸线','宴席试排','活动棚试排'].includes(zone))return
  let x=a[12],z=a[14],rect=[x-w/2,x+w/2,z-d/2,z+d/2,top,g]
  for(let i=Math.floor(rect[0]/4);i<=Math.floor(rect[1]/4);i++)for(let j=Math.floor(rect[2]/4);j<=Math.floor(rect[3]/4);j++){
@@ -6003,6 +6011,7 @@ function applyBase(){
 
 world.children.forEach(m=>{let {zone:z,mode,type}=m.userData;m.visible=audit?!(mode==='roof'&&(z==='宴会厅白顶'?roof8.white:z==='深色网格屋面'?roof8.gray:cutaway&&[3,4].includes(reviewId)&&['沿河附房','河岸后勤通道','河边动物棚'].includes(z))):(compare||!plan.off.includes(z))&&!(hidden&&mode==='roof')
 if(mode==='roof'&&audit&&['白顶内景','光伏内景','中廊内景'].includes(z))m.visible=!(z==='白顶内景'?roof8.white:z==='光伏内景'?roof8.gray:roof8.white||roof8.gray)
+if(room50==='hallSteel'&&m.name.startsWith('光伏内景 · swag70'))m.visible=false
 if(room50==='inside'&&mode==='roof'&&['宴会厅外墙','宴会厅白顶','白顶内景','深色网格屋面','光伏内景','中廊内景','河岸后勤通道'].includes(z))m.visible=false
 if(audit&&shotsMode()&&[5,6,8,9,10,12,16].includes(reviewId)&&mode==='roof')m.visible=false
   if(z==='宴席试排'||z==='活动棚试排')m.visible=(audit?(isGarden()?z==='活动棚试排'&&rearProps8:!shotsMode()&&auditProps8&&(z==='宴席试排'?reviewId===2:reviewId===5)):!compare&&!plan.off.includes(z))&&!(mode==='roof'&&(audit?roof8.gray:hidden||plan.off.includes('深色网格屋面')))
@@ -12616,6 +12625,16 @@ function passageNotes69(){
  <p>从卫生间往厨房数。按卷帘净高约 ${cad56.gateHeight} 米推算。D4 位置暂取两侧等间隔。局部管线、灯具及标牌另占空间。结构层高待测。</p>`
 }
 const gateView69=(i,label,offset,aim,p)=>view61(label,cad56.gateProfiles[i].axis+offset,cad56.passage.front,cad56.gateProfiles[i].axis+aim,661,p)
+function hallNotes70(){
+ const h=cad56.hall
+ return `<strong>千人宴会厅 · 照片估算（米）</strong>
+ <p>帘内长 ${h.length}　宽 ${h.width}　帘顶 ${h.drape}<br>檐侧钢架下缘约 ${h.knee}　脊下约 7.4<br>两侧暂按 ${h.frames.length} 榀钢架排柱，柱距约 3.4 至 7.0</p>
+ <table><thead><tr><th>台面</th><th>宽</th><th>进深</th><th>高</th></tr></thead><tbody>
+ ${[['深色端',h.red],['浅色端',h.main],['中央长台',h.run]].map(([t,a])=>`<tr><td>${t}</td><td>${a[0]}</td><td>${a[1]}</td><td>${h.platform}</td></tr>`).join('')}
+ </tbody></table>
+ <p>桌径 ${h.table}　高 ${h.top}　转盘径 ${h.turn}<br>座面约 0.45 × 0.42　座高 ${h.seat}<br>试排 ${h.tables.length} 桌，每桌 ${h.chairs} 椅，可收起。</p>
+ <p>借用门高 2.2 米估算。帘后柱位、结构层高及桌位待核。试排不代表实有桌数或核定容量。</p>`
+}
 const rooms50={
  inside:['双厅俯视'],bridgewalk:['廊桥入口',60,149.12,60,cad56.front,-.041],
  roadcorner:['主路 · 木窗长椅',46.69,149.14,53.74,139.33,.065],
@@ -12641,7 +12660,17 @@ const rooms50={
  private3:view61('三号包厢',667,805,600,1010,.036),
  private2:view61('二号包厢',821,805,769,1010,.036),
  corridor:view61('玻璃过道',1098,692,602,695,.007),
- banquet:view61('千人宴会厅',891,416,1511,419,.055),
+ banquet:view61('千人宴会厅',958,408,1511,408,.09),
+ hallRoof:view61('宴会厅 · 屋顶钢架',518,412,315,318,.64),
+ hallSteel:view61('宴会厅 · 隐去顶幔看钢架',1010,408,1480,408,.52),
+ hallSpan:view61('宴会厅 · 顶幔与灯列',1010,408,1480,408,.52),
+ hallMain:view61('宴会厅 · 浅色主台',1112,408,1547,408,.128),
+ hallStep:view61('宴会厅 · 主台侧阶',1408,606,1513,456,-.14),
+ hallRed:view61('宴会厅 · 深色矮台',504,379,313,409,-.043),
+ hallWall:view61('宴会厅 · 帘后墙柱',468,408,483,651,.11),
+ hallDivide:view61('宴会厅 · 中段隔断',407,414,735,505,.1),
+ hallTable:view61('宴会厅 · 圆桌与座椅',875,293,958,324,-.241),
+ hallBack:view61('宴会厅 · 从主台回望',1466,405,500,407,.045),
  reversehall:view61('深色舞台',713,413,293,412,.055),
  pantryview:view61('厨房方向',1120,691,1571,697),
  kitchen:view61('厨房',1525,738,1699,994),
@@ -12732,7 +12761,10 @@ function roomView50(key,front=false){
  const gate=/^gate([1-5])$/.exec(key)
  gateFront68=!!gate&&front===true
  const passage69=/^(gate|passage|corridor|mainentry)/.test(key)
- $('measure69').hidden=!passage69
+ const hall70=/^(hall|banquet|reversehall)/.test(key)
+ $('measure69').hidden=!(passage69||hall70)
+ $('measure69').textContent=hall70?'宴会厅尺寸':'中廊尺寸'
+ if(hall70||passage69)$('sizes69').innerHTML=hall70?hallNotes70():passageNotes69()
  $('sizes69').hidden=true
  $('measure69').setAttribute('aria-expanded','false')
  $('front68').hidden=!gate
@@ -12743,8 +12775,8 @@ function roomView50(key,front=false){
   z=cad56.pz(cad56.passage.front);tz=cad56.pz(661);p=0
  }
  $('select50').value=key
- $('note50').textContent=isPlan?'示意布局 · 中廊及门宽按照片估算':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):passage69?'照片估算 · 净宽 '+cad56.passage.width+' m · 顶板高 '+cad56.passage.ceiling+' m':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
- $('table50').hidden=!(isPlan||key==='banquet'||key==='reversehall')
+ $('note50').textContent=isPlan?'示意布局 · 厅廊尺寸按照片估算':hall70?'帘内估算 '+cad56.hall.length+' × '+cad56.hall.width+' m':/^gate[1-5]$/.test(key)?gateNote68(Number(key.slice(-1))-1):passage69?'照片估算 · 净宽 '+cad56.passage.width+' m · 顶板高 '+cad56.passage.ceiling+' m':['stageexit','serviceexit','stageoutside','washprep','riverside'].includes(key)?'WASD 试走 · E 开关门 · R 回原位':out?'主路侧为金鱼池，草坪侧为廊桥':mobile()?'拖动转向 · 摇杆移动':'WASD 移动 · Shift 快走 · R 回原位'
+ $('table50').hidden=!(isPlan||hall70)
  $('table50').textContent=tables50?'收起试排':'宴席试排'
  $('table50').setAttribute('aria-pressed',String(tables50))
  $('return50').textContent=isPlan?'还原屋顶':'双厅俯视'
@@ -12781,7 +12813,6 @@ function install50(){
  comparePhoto56()
  for(let [k,v] of Object.entries(rooms50))$('select50').add(new Option(v[0],k))
  $('select50').onchange=e=>{e.target.blur();roomView50(e.target.value,gateFront68)}
- $('sizes69').innerHTML=passageNotes69()
  $('measure69').onclick=()=>{
   $('sizes69').hidden=!$('sizes69').hidden
   $('measure69').setAttribute('aria-expanded',String(!$('sizes69').hidden))
@@ -12807,7 +12838,7 @@ function install50(){
  ['四号包厢',404,946,'private4'],['三号包厢',609,937,'private3'],['二号包厢',770,937,'private2'],['一号包厢',1340,878,'woodbay'],
  ['主路出口',242,190,'stageexit'],['河侧门',1745,569,'serviceexit'],['冰库',1669,282,'iceRoom'],['洗菜区',1669,523,'washprep'],['冷菜保鲜区',1645,1168,'coldRoom'],
  ['左侧大厅',1030,920,'dining'],['厨房',1610,850,'kitchen'],['玻璃过道',1104,695,'corridor'],['千人宴会厅',920,419,'banquet'],
- ['舞台1',335,411,'reversehall'],['舞台2',1534,411,'banquet'],['格栅门',884,733,'mainentry'],
+ ['舞台1',355,411,'hallRed'],['舞台2',1493,411,'hallMain'],['格栅门',884,733,'mainentry'],
  ['入口侧廊',604,1173,'arrivalhall'],['临窗餐区',1128,1125,'sidehall']].map(([n,x,y,k])=>[n,cad56.px(x),cad56.pz(y),k]),
  ['廊桥入口',60,148.2,'fishbridge'],['金鱼池',55,184,null,1],['廊桥',60,167,'bridgewalk'],['入口台阶',60,cad56.front+1.2,'bridgewalk',1]
  ]){

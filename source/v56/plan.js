@@ -40,6 +40,24 @@ const cad56=(()=>{
  const grille=span(gateProfiles[1].axis,.8*gateHeight+.09)
  const grilleWindows=[[419,grille[0]],[grille[1],1217]]
  const grilleHead=gateHeight+.04
+ // V70. Curtain faces, not the outer walls. See tests/hall70.cjs for
+ // photo ratios and assumptions. All dimensions in metres except plan stations.
+ const hall={floor:.434,west:310,east:1556,near:162.5,far:652.5,
+  drape:5.40,eave:6.32,rise:1.62,knee:5.50,
+  frames:[310,404,582,744,941,1095,1283,1420,1556],divide:744,
+  platform:.45,red:[8.4,2.4],main:[9.6,4.2],run:[2.4,12],screen:3,
+  table:1.6,turn:.96,top:.76,chairs:10,seat:.45,back:.94}
+ hall.length=(hall.east-hall.west)/ppm
+ hall.width=(hall.far-hall.near)/ppm
+ hall.mid=(hall.near+hall.far)/2
+ hall.redBack=hall.west+.45*ppm
+ hall.mainBack=hall.east-.65*ppm
+ hall.lip=hall.mainBack-hall.main[1]*ppm
+ hall.toe=hall.lip-hall.run[1]*ppm
+ // Banquet example only. Keep cross aisles at D2 and the divider.
+ hall.tables=[]
+ for(const z of [246,326,489,569])
+  for(const x of [455,559,663,957,1041,1125,1209,1293,1377])hall.tables.push([x,z])
  const field=[[425,494],[777,852],[1194,1269]]
  function zoneAt(x,z){
   if(x<px(181)||x>px(1752)||z<pz(154)||z>pz(1246))return ''
@@ -48,5 +66,5 @@ const cad56=(()=>{
  // IMG 0771–0773 and 0904. Estimated axes on the 1099 floor seam.
  // Centre pier aligns with the timber bay. Keep the lawn door at 894 clear.
  const posts=[935,1076,1217,1358,1448].map(p=>[p,1099])
- return {px,pz,front,pondStart,ppm,zoneAt,passage,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
+ return {px,pz,front,pondStart,ppm,zoneAt,hall,passage,gates,gateHeight,gateProfiles,shutterHead,gateWalls,grille,grilleHead,grilleWindows,field,posts,center:px(884),white:{rear:pz(1099),aisle:pz(1175),pass:pz(1118),bay:pz(1099)}}
 })()

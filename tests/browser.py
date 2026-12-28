@@ -52,8 +52,8 @@ with sync_playwright() as p:
  assert len(out['probes'])==5 and not any(row[1] for row in out['probes'])
  assert out['tables'] and all(r==[.8,.8] for r in out['tables'])
  assert all(out['solid'])
- assert len(out['tables'])==26
- print(len(out['paths']),'walks, 10 partitions and 26 tables passed',flush=True)
+ assert len(out['tables'])==36 and out['seats70']==360
+ print(len(out['paths']),'walks, 10 partitions, 36 tables and 360 seats passed',flush=True)
  def position():
   return page.evaluate('()=>{let a=audit56;return a.localXZ(a.eye.x,a.eye.z)}')
  # Keyboard dispatched by the browser, independent of the deterministic route simulation.
@@ -96,6 +96,18 @@ with sync_playwright() as p:
   assert 'D4' in page.locator('#sizes69').inner_text()
   page.click('#measure69')
  print('Corridor views and estimated dimensions passed',flush=True)
+ for key in ['banquet','hallRoof','hallSteel','hallTable','hallStep','reversehall']:
+  page.select_option('#select50',key)
+  assert page.locator('#measure69').inner_text()=='宴会厅尺寸'
+  page.click('#measure69')
+  assert '36 桌' in page.locator('#sizes69').inner_text()
+  assert page.locator('#sizes69 tbody tr').count()==3
+  page.click('#measure69')
+ page.click('#table50')
+ assert page.evaluate("audit56.world.children.filter(g=>g.userData.zone==='宴席试排').every(g=>!g.visible)")
+ page.click('#table50')
+ assert page.evaluate("audit56.world.children.some(g=>g.userData.zone==='宴席试排'&&g.visible)")
+ print('Hall, steel inspection, stages, seating and dimensions passed',flush=True)
  page.select_option('#select50','serviceexit')
  print("E control",page.locator("#doorHud").is_visible(),flush=True)
  page.keyboard.press('e')

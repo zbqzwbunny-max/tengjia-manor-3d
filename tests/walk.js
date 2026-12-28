@@ -114,6 +114,7 @@ for(let g of world.children)if(g.name==='宴席试排 · round50'){
  const e=g.instanceMatrix.array
  for(let i=0;i<g.count;i++)if(e[i*16+13]>1.16&&e[i*16+13]<1.21&&e[i*16]>.7)out.tables.push([+e[i*16].toFixed(4),+e[i*16+10].toFixed(4)])
 }
+out.seats70=world.children.filter(g=>g.name==='宴席试排 · pad53').reduce((s,g)=>s+g.count,0)
 out.solid=[[498,725],[958,725],[1217,801],[1374,788],[1587,602],[1462,1188],[288,408],[243,1191],[847,1030],[1545,1177]].map(([x,y])=>boundary(X(x),Z(y)))
 
 // Walk from the hot kitchen to the river without resetting at the turn.
@@ -149,6 +150,22 @@ walk('ladiesAisle','ladiesWC',248,597,248,393)
 walk('publicAisle','publicWC',246,777,246,977)
 walk('coldShelf','coldRoom',1578,1094,1710,1094)
 walk('washAisle','washStation',1669,777,1669,551)
+// Inspect the actual stage, risers and visibility of roof cloth in the browser.
+const hall=cad56.hall
+for(const key of ['hallSpan','hallSteel','hallSpan']){
+ roomView50(key)
+ const ribbons=world.children.filter(g=>g.name.startsWith('光伏内景 · swag70'))
+ if(ribbons.reduce((sum,g)=>sum+g.count,0)!==128||ribbons.some(g=>g.visible!==(key==='hallSpan')))throw Error('Roof ribbons '+key)
+}
+for(const [p,q,rise] of [[hall.toe-30,hall.mid,0],[hall.toe-14,hall.mid,.15],[hall.toe-5,hall.mid,.3],
+ [hall.toe+20,hall.mid,.45],[hall.lip+50,hall.mid,.45],[hall.redBack+35,hall.mid,.45]]){
+ const y=floor55(X(p),Z(q))
+ if(Math.abs(y-hall.floor-rise)>.004)throw Error('Stage level '+[p,q,y,rise])
+}
+walk('runwayToStage','banquet',950,hall.mid,1490,hall.mid)
+walk('stageReturn','hallBack',1490,hall.mid,950,hall.mid)
+walk('redSteps','hallRed',531,hall.mid,343,hall.mid)
+walk('tableCross','hallTable',884,607,884,211)
 roomView50('stageexit')
 return out
 }

@@ -7,7 +7,7 @@ zone='路侧附房'
  const west=xx61(181),annexEnd=138.37,end=cad56.pondStart-2.48
  // The vertical metal ribs run all the way up to the sloping verge.
  mode='roof'
- for(const [lo,hi,rise,base] of [[154,661,2.63,7],[725,1246,2.35,3.86]]){
+ for(const [lo,hi,rise,base] of [[154,661,cad56.hall.rise,7],[725,1246,2.35,3.86]]){
   const mid=zz61((lo+hi)/2),half=(zz61(hi)-zz61(lo)+.9)/2
   const count=Math.ceil(2*half/.222),dz=2*half/count
   for(let j=0;j<count;j++){
