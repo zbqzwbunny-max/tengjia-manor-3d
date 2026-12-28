@@ -12,8 +12,8 @@ zone='路侧附房'
   const count=Math.ceil(2*half/.222),dz=2*half/count
   for(let j=0;j<count;j++){
    const z=mid-half+dz*(j+.5),top=7+rise*(1-Math.abs(z-mid)/half)
-   B(west-.177,(top+base)/2,z,.088,top-base,dz+.003,'#384048',0,'panel56')
-   B(west-.241,(top+base)/2,z,.062,top-base,.036,'#60666a')
+   B(west-.177,(top+base)/2,z,.088,top-base,dz+.003,lo===725?'#e8e7e1':'#384048',0,'panel56')
+   B(west-.241,(top+base)/2,z,.062,top-base,.036,lo===725?'#e6e7e5':'#60666a')
   }
   for(const side of [-1,1]){
    B(west-.81,7+rise/2,mid+side*half/2,.1,.24,Math.hypot(half,rise),lo===725?'#e5e6df':'#74808a',[side*Math.atan2(rise,half),0,0])

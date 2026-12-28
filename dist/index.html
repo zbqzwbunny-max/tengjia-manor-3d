@@ -3018,6 +3018,7 @@ function portal(name,x,y,z,width,height,kind='timber',rot=0,finish='#745238'){
  panel(0,.89,.084,.46,.05,.1,brass)
  }else{
  if(name.startsWith('厕位'))finish='#514742'
+ if(/^[二三]号(卫生间|包厢)$|^(左厅|木厅)洗手间$/.test(name))finish='#e7d7b8'
  panel(a,h*.5+.018,0,wide,h,thick,finish)
  if(name.startsWith('厕位'))panel(a,h*.42,.049,wide,.066,.033,finish)
  let slats=name==='后园门'?21:kind==='pair'?14:Math.floor(wide*7)
@@ -3443,8 +3444,8 @@ zone='路侧附房'
   const count=Math.ceil(2*half/.222),dz=2*half/count
   for(let j=0;j<count;j++){
    const z=mid-half+dz*(j+.5),top=7+rise*(1-Math.abs(z-mid)/half)
-   B(west-.177,(top+base)/2,z,.088,top-base,dz+.003,'#384048',0,'panel56')
-   B(west-.241,(top+base)/2,z,.062,top-base,.036,'#60666a')
+   B(west-.177,(top+base)/2,z,.088,top-base,dz+.003,lo===725?'#e8e7e1':'#384048',0,'panel56')
+   B(west-.241,(top+base)/2,z,.062,top-base,.036,lo===725?'#e6e7e5':'#60666a')
   }
   for(const side of [-1,1]){
    B(west-.81,7+rise/2,mid+side*half/2,.1,.24,Math.hypot(half,rise),lo===725?'#e5e6df':'#74808a',[side*Math.atan2(rise,half),0,0])
@@ -3567,8 +3568,19 @@ at(52.19,.18,z,-PI/2,()=>{
 })}
 mode='roof';for(let j=0;j<88;j++)B(54.4,3.532,119.32+j*.222,4.52,.046,.054,'#b6b8b2',[0,0,.13])
 mode='main'
-for(let j=0;j<14;j++){let z=130.73+.499*j;if(Math.abs(z-132.19)<.56||Math.abs(z-136.24)<.54)continue
- B(52.56,1.38+.5*cos(j),z,.019,.21,.33,['#d7a048','#ae7a4b','#90472e'][j%3])}
+// IMG 2823–24. The sign is fixed between the door and first window.
+at(52.55,0,130.91,-PI/2,()=>{
+ B(0,1.14,0,.071,2.06,.054,'#765039',0,'oak50')
+ for(let j=0;j<4;j++){
+  let s=j%2?1:-1
+  B(.079*s,1.918-j*.247,.053,.78,.194,.046,['#d19a36','#af532f','#d7a442','#a86734'][j],0,'oak50')
+  B(.466*s,1.918-j*.247,.053,.137,.137,.045,j%2?'#ae5c33':'#d19a36',[0,0,PI/4])
+ }
+})
+// The small plaques on the return wall are grouped beyond the first window.
+for(const [z,y,w,c] of [[133.09,2.131,.45,0],[133.74,2.171,.563,1],[134.51,2.16,.54,0],[135.189,2.119,.477,2],[133.009,1.609,.617,1],[134.36,1.568,.47,2],[135.244,1.469,.505,0],[137.153,2.148,.47,1],[137.66,1.57,.417,0]]){
+ B(52.546,y,z,.042,.191,w,['#a75641','#b2873b','#977651'][c])
+}
 B(52.39,1.66,119.88,.12,2.95,.11,zinc)
 B(52.45,1.49,120.24,.097,.071,.8,'#d49c39')
 B(52.37,1.14,120.48,.2,.57,.41,'#746b57')
@@ -3692,8 +3704,8 @@ prng9=plantState63
  for(let i=0;i<4;i++){
   let h=.062*(i+1),z=foot-(i+.5)*.38
   B(60.74,.174+h/2,z,2.68,h,.38,'#c1b59d')
-  B(60.74,.178+h,z+.12,1.41,.009,.109,'#e5b345')
-  for(let k=-3;k<=3;k++)B(60.74+k*.174,.184+h,z+.12,.024,.004,.088,'#635744',[0,.44,0])
+  B(60.74,.178+h,z+.12,2.514,.009,.088,'#d6b154')
+  for(let k=-1;k<=1;k++)B(60.74+k*.813,.184+h,z+.12,.017,.004,.083,'#716248')
   for(let k=-1;k<=1;k++)B(60.74+k*.75,.175+h/2,z+.192,.011,h,.006,'#796e5a')
  }
  B(60,.29,doorZ+.325,4.19,.27,.65,'#cabb9e',0,'tile53')
@@ -3711,7 +3723,7 @@ prng9=plantState63
   const z=canopyStart+j*span/5
   for(let t=0;t<16;t++){
    let u=t/8-1,v=u+.125,h=3.316+.731*(1-u*u),H=3.316+.731*(1-v*v)
-   B(60+2.11*(u+v)*.5,(h+H)/2,z,Math.hypot(.264,H-h)+.022,.136,.138,'#e4dac5',[0,0,Math.atan2(H-h,.264)])
+   B(60+2.11*(u+v)*.5,(h+H)/2,z,Math.hypot(.264,H-h)+.022,.181,.196,'#ede4cf',[0,0,Math.atan2(H-h,.264)])
    if(!j)B(60+2.11*(u+v)*.5,(h+H)/2,mid,Math.hypot(.264,H-h)+.009,.045,span,'#63858d',[0,0,Math.atan2(H-h,.264)],'pane')
   }
  }
@@ -3846,6 +3858,54 @@ function finish50(key,sub,rough=.66,metal=0,indirect=''){
  }
  return m
 }
+
+// 0744 / 0758. Pale mortar and short red bricks. The existing masonry63
+// belongs to damp exterior brickwork and darkens at floor level.
+finish50('hearth66',`
+ vec2 uv=p56/vec2(.208,.074);
+ uv.x+=.5*mod(floor(uv.y),2.);
+ float batch=fract(sin(dot(floor(uv),vec2(42.7,18.2)))*3276.);
+ seam56=line65(uv,vec2(.034,.085));
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.74+.43*batch+.25*tooth56),vec3(.72,.61,.49),seam56);
+ relief65=.0011*tooth56-.003*seam56;`,.84)
+finish50('mosaic66',`
+ vec2 uv=p56/.15;
+ float swatch=fract(sin(dot(floor(uv),vec2(31.3,4.57)))*2498.);
+ seam56=line65(uv,vec2(.014));
+ diffuseColor.rgb=mix(mix(vec3(.8,.72,.56),vec3(.32,.131,.046),swatch*swatch),vec3(.9,.85,.73),seam56);
+ relief65=-.0016*seam56;`,.33)
+finish50('damask66',`
+ vec2 uv=p56*28.;
+ float flower=sin(uv.x+sin(uv.y))*cos(uv.y+sin(uv.x));
+ float k=1.-smoothstep(.2,.44,abs(abs(flower)-.46));
+ diffuseColor.rgb*=1.+(.23*k+.12*sin(uv.x)*sin(uv.y))*(1.-smoothstep(.6,2.,length(fwidth(uv))))+.13*tooth56;`,.72)
+// A local ray-to-wall approximation for the two long mirrors. No second
+// render of the park. Dynamic objects are deliberately not reflected.
+finish50('mirror66','',.14,0,`
+ vec3 ray66=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+ float z66=q50.z-${(.9*cad56.pz(967)).toFixed(5)};
+ float rear66=${(.9*(cad56.pz(1093)-cad56.pz(967))).toFixed(5)};
+ float travel66=5.11/max(.012,-ray66.x);
+ float end66=(ray66.z>0.?rear66-z66:4.42+z66)/max(.012,abs(ray66.z));
+ vec2 hit66=vec2(z66,q50.y)+ray66.zy*min(travel66,end66);
+ float px66=abs(hit66.x);
+ vec3 room66=vec3(.41,.302,.207)*(.95+.04*sin(hit66.y*42.));
+ if(end66<travel66 && ray66.z>0.){
+   room66=vec3(.22,.119,.064)*(.83+.24*sin(end66*ray66.x*29.));
+ }else if(travel66<=end66){
+   if(px66<1.12 && hit66.y<1.98 || px66<.68 && hit66.y<3.25){
+     vec2 bricks=hit66/vec2(.199,.084);
+     bricks.x+=.5*mod(floor(bricks.y),2.);
+     room66=mix(vec3(.16,.064,.034),vec3(.42,.32,.22),line65(bricks,vec2(.042,.092)));
+     if(px66<.48 && hit66.y<1.28)room66*=.36;
+   }
+   if(abs(px66-2.55)<.791 && abs(hit66.y-2.16)<.65)
+    room66=vec3(.353,.215,.062)*(.56+.39*smoothstep(2.13,2.25,hit66.y+.085*sin(px66*5.))+.16*sin(hit66.y*25.));
+ }
+ if(hit66.y>4.01)room66=vec3(.104,.054,.025);
+ if(hit66.y<.45)room66=vec3(.149,.091,.056);
+ outgoingLight=room66*.69+.08*outgoingLight;`)
+
 finish50('oak50',`
  vec2 w56=p56;
  float row56=floor(w56.y/.176);
@@ -3993,11 +4053,11 @@ function fan50(x,z,y){
 function shade50(x,z,y){
  C(x,y+.5,z,.019,.88,slate,'rod');C(x,y+.09,z,.257,.28,'#34383a','cone');C(x,y-.044,z,.229,.027,'#f5ffff','cyl',light)
 }
-function table50(x,z,kind){
+function table50(x,z,kind,cover){
  // The dining mesh is dimensioned in metres. level8(...,1) cancels the legacy X/Z scale.
  const hall=kind===2, timber=kind===0, blue=kind===3, room=kind===1
  const R=blue?.975:room?.90:.80, floor=(room||blue)?.45:.432
- const top=floor+.76, skirt=hall?'#f0c498':blue?'#c79468':'#6274a3'
+ const top=floor+.76, skirt=cover||(hall?'#e4bf92':blue?'#b58559':'#617594')
  // A single bevelled pad mesh is reused by every seat and upholstered back.
  if(!shapes.pad53){
   const pad=new T.CylinderGeometry(1,1,1,12,3),p=pad.attributes.position
@@ -4029,7 +4089,7 @@ function table50(x,z,kind){
     return [r*sin(a),top-.015-v*(.705+.009*cos(phase)+.006*sin(a*6)),r*cos(a)]
    },0,0,0,skirt,0,'fabric50')
   }
-  C(0,top-.018,0,R,.036,timber?'#ca9257':skirt,'round50')
+  C(0,top-.018,0,R,.036,timber?'#ad7945':skirt,'round50',room||blue?'damask66':undefined)
   // Glass lazy Susan, a slim polished edge and a brass central bearing.
   const turn=R*.59
   if(blue){
@@ -4077,7 +4137,7 @@ function table50(x,z,kind){
    B(0,.182,back,.383,.016,.019,frame)
    if(room){
     item('pad53',0,.713,back,.199,.058,.239,frame,[-PI/2-.074,0,0])
-    item('pad53',0,.713,back,.169,.068,.206,upholstery,[-PI/2-.074,0,0])
+    item('pad53',0,.713,back,.169,.068,.206,'#89633f',[-PI/2-.074,0,0],'damask66')
     for(const s of [-1,1])O(.195*s,.95,back+.02,.023,.031,.023,'#bf965c')
    }else{
     B(0,.556,back-.008,.395,.024,.024,frame)
@@ -4109,31 +4169,44 @@ function basin64(x,y,z,r){
 zone='白顶内景'
 rect61(288,848,725,781,.41,.432,'#e2cfaf','tile53')
 rect61(288,529,781,1099,.41,.45,'#dbcbb2','tile53')
-rect61(529,848,781,1099,.41,.45,'#99704f','oak50')
+rect61(529,848,781,1099,.41,.45,'#9f8a71','oak50')
 rect61(848,1217,725,1099,.41,.432,'#eadac0','tile53')
 rect61(1217,1462,725,815,.41,.432,'#bdc4bb','stone50')
-rect61(1217,1462,815,1099,.41,.45,'#985f40','oak50')
+rect61(1217,1462,815,1099,.41,.45,'#735036','oak50')
 rect61(181,848,1099,1246,.41,.432,'#93755d','pavers64')
-rect61(848,1462,1099,1246,.41,.432,'#ebd7b8','tile53')
+// 0904: a narrow pale strip at the piers, then a staggered stone floor.
+rect61(848,1462,1099,1117,.41,.432,'#ebd7b8','tile53')
+rect61(848,1462,1117,1246,.41,.432,'#ad8d70','pavers64')
 h61(1099,181,848)
 v61(243,1099,1246,[[1102,1142,'前台小仓库']])
 v61(419,725,781,[[741,770,'包厢走廊 · 小仓库']])
-h61(781,288,848,[[456,488,'四号包厢'],[638,669,'三号包厢'],[795,826,'二号包厢']])
+h61(781,288,848,[[456,488,'四号包厢','pair'],[638,669,'三号包厢'],[795,826,'二号包厢']])
 for(const p of [529,689,848])v61(p,781,1099)
 for(const p of [529,689]){
  h61(842,p,p+64)
  v61(p+64,781,842,[[798,824,p===529?'三号卫生间':'二号卫生间']])
  B(xx61(p+22),.86,zz61(794),.87,.83,.55,oak,0,'oak50')
  basin64(xx61(p+22),1.274,zz61(794),.268)
- C(xx61(p+20),.66,zz61(826),.31,.42,ivory)
+ // IMG 0731. The squat pan sits against the far wall, separate from the urinal.
+ B(xx61(p+19),.482,zz61(822),1.326,.095,1.234,'#daba92',0,'tile53')
+ B(xx61(p+22),.545,zz61(823),.72,.043,.553,ivory)
+ B(xx61(p+22),.57,zz61(823),.484,.014,.25,'#897e70')
+ for(let k of [-1,1])B(xx61(p+22),.581,zz61(823)+k*.209,.586,.031,.108,ivory)
+ B(xx61(p+6),1.462,zz61(823),.144,.439,.424,ivory)
+ C(xx61(p+9),.901,zz61(823),.026,.741,ivory)
+ B(xx61(p+39),.951,zz61(835),.425,.964,.267,ivory)
+ B(xx61(p+39),1.053,zz61(831),.304,.61,.04,'#aca79e')
  B(xx61(p+22),1.97,zz61(785),.9,.97,.048,'#bed3d4',0,'glass50')
 }
 for(const [a,b,p,name] of [[288,529,472,'四号包厢'],[529,689,653.5,'三号包厢'],[689,848,810.5,'二号包厢']]){
- const mid=xx61((a+b+30)/2)
+ const mid=xx61((a+b)/2)
  board50(name,xx61(p),zz61(777),1.62,PI,3.04)
+ if(a!==288){
+  curtain50(mid,zz61(1094),xx61(b-3)-xx61(a+3),2.846,'#91613b',PI,.458)
+  continue
+ }
  ac53(xx61(a+15),zz61(1085),PI)
- curtain50(mid,zz61(1094),xx61(b-8)-xx61(a+38),2.66,'#a87c5c',PI,.89)
-
+ curtain50(mid,zz61(1094),xx61(b-3)-xx61(a+3),3.166,'#aa8159',PI,.462)
  mode='roof'
  rect61(a,b,781,1099,3.87,4.03,a===288?'#f7efe4':'#ad7a48',a===288?'plaster65':'oak50')
  for(const u of [a+11,b-11])rect61(u-2,u+2,783,1097,3.71,3.87,oak,'oak50')
@@ -4141,8 +4214,8 @@ for(const [a,b,p,name] of [[288,529,472,'四号包厢'],[529,689,653.5,'三号�
  mode='main'
 }
 for(const [p,q,kind] of [[365,888,3],[470,890,3],[360,1028,3],[468,1020,3],[605,994,1],[761,998,1],[1302,944,1]]){
- table50(xx61(p),zz61(q),kind)
- if(kind!==3){mode='roof';crown(xx61(p),zz61(q),3.16);mode='main'}
+ table50(xx61(p),zz61(q),kind,p===761?'#ae7971':p===1302?'#885635':undefined)
+ if(kind===1&&p!==1302){mode='roof';crown(xx61(p),zz61(q),3.16);C(xx61(p),3.86,zz61(q),.019,.92,walnut);mode='main'}
 }
 for(const p of [926,1017,1113])for(const q of [847,978])table50(xx61(p),zz61(q),0)
 for(const [p,q] of [[963,1157],[1060,1163],[1179,1163],[1313,1158]])table50(xx61(p),zz61(q),0)
@@ -4152,21 +4225,20 @@ v61(1374,725,815)
 h61(815,1217,1462,[[1420,1450,'木厅洗手间']])
 board50('洗手间',xx61(1213),zz61(767.5),1.31,-PI/2,2.99)
 board50('洗手间',xx61(1435),zz61(819),1.31,0,2.99)
-for(const p of [1250,1400]){
- B(xx61(p),.88,zz61(741),1.04,.88,.74,'#cba779',0,'stone50')
- basin64(xx61(p),1.318,zz61(741),.288)
- B(xx61(p),2.06,zz61(729),1.08,1.09,.05,'#9ca7a2',0,'inox56')
- O(xx61(p+32),.661,zz61(745),.331,.231,.393,ivory)
- C(xx61(p+32),.878,zz61(745),.252,.046,ivory)
- C(xx61(p+32),.902,zz61(745),.174,.014,'#a4b4b4')
- B(xx61(p+32),1.056,zz61(734),.564,.671,.255,ivory)
+// IMG 0774/0779/0780. Two upholstered pieces with a wood chair in the gap.
+for(const p of [1281,1355]){
+ const x=xx61(p),z=zz61(831)
+ B(x,.669,z,2.261,.403,.969,'#422b20',0,'oak50')
+ B(x,1.134,z-.383,2.27,.799,.236,'#3c2921',[-.086,0,0],'fabric50')
+ for(const s of [-1,1]){
+  B(x+s*1.042,.959,z,.174,.741,1.01,'#452c21',0,'fabric50')
+  item('pad53',x+s*.473,.909,z+.075,.469,.136,.368,'#51352b',0,'fabric50')
+ }
+ B(x,2.475,zz61(819),1.247,.879,.066,walnut)
+ art66(x,2.475,zz61(820),1.17,.809,0,'ink')
 }
-for(const p of [1261,1306,1351]){
- B(xx61(p),.73,zz61(833),1.97,.51,1.09,'#4b3526',0,'oak50')
- B(xx61(p),1.19,zz61(821),1.98,.82,.23,'#523a2b',0,'oak50')
- B(xx61(p),2.32,zz61(819),1.42,.83,.06,walnut)
- B(xx61(p),2.32,zz61(820),1.29,.72,.06,'#ccac79',0,'oak50')
-}
+chair66(xx61(1318),zz61(833),PI)
+B(xx61(1241),.923,zz61(828),.965,.94,.594,'#6b4f36',0,'oak50')
 const bay56=133.03,add56=zz61(1099)-132.84,lane56=zz61(1175),back53=zz61(1099)
 at(xx61(1462)-110.91,0,zz61(958)-128.52,0,()=>{
 // IMG 0773–0785: projection screen, low console and seating against the end wall.
@@ -4179,7 +4251,7 @@ B(110.72,3.24,(124+bay56)/2,.18,2.04,3.38,slate)
 B(110.59,3.24,(124+bay56)/2,.113,1.92,3.26,'#ece4cd')
 for(let k of [-1,1]){
  B(110.69,2.88,(124+bay56)/2+2.56*k,.12,3.12,1.03,'#a53325')
- for(let i=0;i<4;i++)textSign((k===1?'招财进宝':'万事如意')[i],110.59,3.98-i*.72,(124+bay56)/2+2.56*k,.83,.79,'#3a2014',-PI/2)
+ for(let i=0;i<4;i++)textSign((k===-1?'招财进宝':'万事如意')[i],110.59,3.98-i*.72,(124+bay56)/2+2.56*k,.83,.79,'#3a2014',-PI/2)
 }
 
 })
@@ -4210,7 +4282,19 @@ level8(75.5,zz61(1126),0,()=>{
  for(let a of [-1,1])for(let b of [-1,1])B(a*.51,.81,b*.28,.074,.738,.074,walnut)
 },1)
 
-for(let x of [92,96,100,104,108,111])curtain50(x,front62-.51,x===111?1.82:3.91,3.53,'#b9906f',PI,.68)
+// 0903–0905: exposed glazing and short runs of cast balustrade.
+for(let j=0;j<9;j++){
+ const x=xx61(926+j*536/9),z=front62-.267,w=xx61(926+536/9)-xx61(926)
+ for(const y of [.564,1.186])B(x+w/2,y,z,w,.14,.219,'#ede6d7',0,'stone50')
+ for(let i=0;i<8;i++){
+  const u=x+w*(i+.5)/8
+  C(u,.865,z,.048,.552,'#e5ded2')
+  O(u,.849,z,.095,.178,.096,'#efe8df')
+ }
+ B(x,.882,z,.188,.773,.245,'#e9dfcf')
+ curtain50(x+.12,z-.163,j===8?.687:.321,2.862,'#b99463',PI,1.268)
+}
+for(const x of [1044,1283])ac53(xx61(x),zz61(1230),PI)
 mode='roof'
 rect61(181,848,1099,1246,4.42,4.58,'#656764','inox56')
 rect61(288,848,725,781,3.6,3.79,'#f5e7d1')
@@ -4234,6 +4318,129 @@ for(let i=0;i<9;i++){
  })
 }
 mode='main'
+// Interior fittings observed in the room survey. All positions follow the existing
+// 28 px/m plan. Patterns are generated locally, without photo URLs or guest imagery.
+function art66(x,y,z,w,h,angle,style){
+ if(!web)return
+ const key='painting66'+style
+ if(!materials[key]){
+  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+  canvas.width=512;canvas.height=320
+  let seed66=73
+  const rand=()=>((seed66=seed66*16807%2147483647)/2147483647)
+  const hill=style==='ink',tree=style==='grove',bloom=style==='blossom'
+  g.fillStyle=hill?'#f3eee1':tree?'#c9dad1':bloom?'#634739':style==='gold'?'#87b3a8':'#ecd48a';g.fillRect(0,0,512,320)
+  if(!bloom)for(let i=0;i<7;i++){
+   g.fillStyle=(hill?['#d6d2c5','#c3c1b7','#aeaca3','#918778','#865542','#4c4d47','#383830']:
+      tree?['#cbd5ad','#819376','#758763','#575e38','#779573','#446352','#627f68']:
+      ['#ecd69a','#b89356','#665238','#3f442e','#c68f3d','#9a5a25','#6e4d2a'])[i]
+   g.beginPath();g.moveTo(0,320)
+   for(let t=0;t<=512;t+=2)g.lineTo(t,96+i*27+(hill?57:17)*sin(t*.018+i*.9)+(hill?22:7)*sin(t*.051+i)+rand()*11)
+   g.lineTo(512,320);g.fill()
+  }
+  if(style==='field')for(let j=-7;j<8;j++){
+   g.fillStyle=['#9a3d22','#d7a339','#4b5b37','#c37b35','#763731'][(j+10)%5]
+   g.beginPath();g.moveTo(251+7*j,182);g.lineTo(237+74*j,320)
+   g.lineTo(294+74*j,320);g.lineTo(256+7*j,182);g.fill()
+  }
+  if(tree||bloom||hill)for(let k=0;k<17;k++){
+   const x=rand()*540-14,y=bloom?320:tree?196:270
+   g.strokeStyle=hill?'#39342a':'#523b26';g.lineWidth=2+rand()*3
+   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-12,y-39,x+15,y-114);g.stroke()
+   for(let j=0;j<125;j++){
+    const a=rand()*tau,r=rand()*62
+    g.fillStyle=bloom?(j%3?'#e6cbac':'#b2694a'):tree?(j%2?'#4a602a':'#8a9455'):j%3?'#4b4537':'#955635'
+    g.globalAlpha=.35+rand()*.45
+    g.fillRect(x+13+r*cos(a),y-115+.86*r*sin(a),rand()*7,rand()*6)
+   }
+  }
+  g.globalAlpha=.1
+  for(let j=0;j<12500;j++){g.fillStyle=j%2?'#fff':'#302916';g.fillRect(rand()*512,rand()*320,rand()*5,1.6)}
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
+  materials[key]=new T.MeshStandardMaterial({map:tex,roughness:.87})
+ }
+ if(!shapes.print66)shapes.print66=new T.PlaneGeometry()
+ item('print66',x,y,z,w,h,1,'#ffffff',angle,key)
+}
+function knot66(x,y,z,angle){
+ at(x,y,z,angle,()=>{
+  B(0,0,0,.276,.276,.036,'#a91b18',[0,0,PI/4])
+  item('loop50',0,0,.029,.137,.82,.137,'#dc9e39',[PI/2,0,0])
+  for(let i=0;i<12;i++)O(.192*cos(i*PI/6),.192*sin(i*PI/6),0,.04,.04,.018,i%2?'#8b1f15':'#bd3123')
+  for(let i=-1;i<=1;i++){
+   const drop=.039*(1-Math.abs(i))
+   C(.086*i,-.227-drop,.012,.008,.21,'#8f1611')
+   O(.086*i,-.31-drop,.012,.021,.029,.021,gold)
+   C(.086*i,-.44-drop,.012,.022,.219,'#b2261a')
+  }
+ })
+}
+function chair66(x,z,a){
+ level8(x,z,a,()=>{
+  item('pad53',0,.896,0,.226,.077,.218,'#6d4731',0,'damask66')
+  for(const s of [-1,1]){
+   B(.198*s,.68,-.181,.046,.46,.046,'#442e20')
+   B(.193*s,.959,.195,.044,1.011,.043,'#442e20',[-.045,0,0])
+  }
+  B(0,1.204,.201,.406,.52,.064,'#51331e',[-.05,0,0])
+  B(0,1.21,.201,.356,.439,.072,'#9b7350',[-.05,0,0],'damask66')
+ },1)
+}
+function suites66(){
+ const X=xx61,Z=zz61
+ // 0742–0752 and 0757–0759. Ridge parallel to the table wall.
+ for(const [p,end] of [[529,689],[689,848]]){
+  const cx=X((p+end)/2),span=X(end)-X(p),mid=Z(940),run=Z(1099)-mid
+  mode='roof'
+  for(const side of [-1,1]){
+   const slope=Math.atan(1.19/run)
+   B(cx,4.645,mid+side*run/2,span,.128,Math.hypot(run,1.19)+.025,'#895936',[side*slope,0,0],'oak50')
+   for(let j=0;j<10;j++){
+    const offset=run*(j+.5)/10
+    B(cx,5.146-1.19*offset/run,mid+side*offset,span,.124,.105,'#50301c',0,'oak50')
+   }
+   for(let j=0;j<10;j++)B(X(p)+span*(j+.5)/10,4.524,mid+side*run/2,.082,.094,Math.hypot(run,1.19),'#674425',[side*slope,0,0],'oak50')
+   // Triangular returns close off the space above the two long walls.
+   for(let k of [p,end]){
+    B(X(k),3.953,mid+side*run/2,.156,.21,run,'#fff4de',0,'brick50')
+    cloth('gable66_'+side,1,1,(u,v)=>[0,4.042+v*(1.206-1.19*u),side*u*run],X(k),0,mid,'#fff4de',0,'brick50')
+   }
+   B(cx,4.032,mid+side*(run-.04),span,.4,.12,'#fbf0db',0,'brick50')
+  }
+  B(cx,5.055,mid,span,.22,.21,'#513321',0,'oak50')
+  rect61(p,p+64,781,842,3.33,3.47,'#ab825b','oak50')
+  for(let j=0;j<9;j++)B(X(p+32),3.328,Z(785+6.5*j),2.83,.024,.023,'#71513a')
+  // Compact dark ceiling fan between the two ring pendants.
+  C(cx,4.619,mid,.023,.84,iron)
+  for(let j=0;j<5;j++)at(cx,4.222,mid,j*tau/5,()=>B(.534,0,0,.92,.034,.136,'#433529',[.14,0,0]))
+  O(cx,4.146,mid,.178,.102,.178,'#fffbe6','ball',light)
+  for(const s of [-1,1])shade50(cx+s*2.03,mid,3.863)
+  crown(cx,Z(874),3.471,false,.682)
+  C(cx,4.246,Z(874),.018,.72,walnut)
+  mode='main'
+  // White split air conditioner above the full-height pleated curtain.
+  B(cx,3.525,Z(1092),1.52,.334,.258,'#f5efe2')
+  B(cx,3.414,Z(1088.6),1.312,.043,.029,'#574637')
+  for(let s of [-1,1])item('cyl',cx+s*1.271,3.51,Z(1095),.103,.055,.103,'#433c30',[PI/2,0,0])
+  // Face the service table towards the mirror and keep the entrance path clear.
+  const u=X(p+40),v=Z(881)
+  B(u,1.176,v,1.49,.134,1.119,'#512d20',0,'oak50')
+  B(u,1.052,v,1.349,.163,.974,'#49271c',0,'oak50')
+  for(let i of [-1,1])for(let j of [-1,1])B(u+.611*i,.751,v+.418*j,.082,.6,.082,'#442b20')
+  for(let i of [-1,1]){
+   chair66(u+i*1.234,v,i*PI/2)
+   chair66(u,v+i*.934,i>0?0:PI)
+  }
+  B(X(p+12),.852,Z(857),.686,.8,.918,'#66553b',0,'oak50')
+  for(let k of [-1,1]){
+   B(X(p+20),.84,Z(857)+k*.218,.047,.709,.404,'#756046',0,'oak50')
+   O(X(p+21),.98,Z(857)+k*.062,.021,.023,.021,gold)
+  }
+  // 0743 painting on the outside of the en-suite partition.
+  art66(X(p+34),2.202,Z(845.3),.93,1.43,0,'blossom')
+ }
+}
+
 // Photo-based fittings. Keep the revised plan, room boundaries and furniture scale.
 // Measurements inside the 28 px/m sketch are provisional.
 zone='白顶内景'
@@ -4247,6 +4454,7 @@ zone='白顶内景'
   B(60+.51*k,3.77,front,.043,.938,.104,frame)
   item('round50',60,3.18,front+k*.144,.112,3.14,.112,white,[0,0,PI/2])
  }
+ for(let p of [810.5,653.5])B(X(p),.446,Z(780),X(826)-X(795),.017,.259,'#834430',0,'stone50')
  B(61.68,2.61,front-.141,.114,.177,.072,iron)
  O(61.68,2.642,front-.18,.026,.023,.012,'#ff5942','ball',light)
  // Cast balusters along the window, on the corridor side. Leave both doors free.
@@ -4294,18 +4502,30 @@ zone='白顶内景'
   B(x,2.282,z,width,3.704,.464,'#775235',0,'oak50')
   B(x,.551,z,width+.05,.232,.505,'#533728',0,'oak50')
   for(const side of [-1,1]){
-   B(x,2.377,z+side*.236,width-.05,3.445,.023,side<0?'#a77645':'#b69a70',0,'inox56')
+   B(x,2.377,z+side*.236,width-.05,3.445,.023,side<0?'#94643e':'#a57e54',0,'stone50')
    B(x+side*.349,2.335,z,.037,3.53,.509,'#dcbb78',0,'inox56')
    if(!(p===1448&&side===1)){
     curtain50(x+side*.589,z-.209,.432,3.605,'#92603e',0,.474)
    }
   }
+  // IMG 0772. Only the pier opposite the timber bay shows the pale lattice
+  // under a red medallion. Do not repeat this finish on the other four piers.
+  if(p===1358){
+   B(x,3.314,z-.255,.674,1.543,.017,'#e5c799',0,'stone50')
+   B(x,1.726,z-.252,.589,1.838,.015,'#eeddb6',0,'stone50')
+   for(let y of [.799,2.682,2.898])B(x,y,z-.267,.686,.044,.038,'#af663b')
+   for(let k of [-1,1])B(x+k*.301,1.726,z-.268,.036,1.868,.026,'#633e2c')
+  }
   // A small relief on the hall face, below the pale beam.
   for(let j=0;j<12;j++){
    const t=j*tau/12
-   O(x+.13*cos(t),3.285+.114*sin(t),z-.273,.053,.051,.039,j%3?'#b18b45':'#644226')
+   O(x+.13*cos(t),3.285+.114*sin(t),z-.273,.053,.051,.039,p===1358?'#a92e20':j%3?'#b18b45':'#644226')
   }
   O(x,3.285,z-.276,.081,.079,.041,'#7a3928')
+  for(let j=0;j<5;j++){
+   const y=.839+j*.421
+   for(let k of [-1,1])stick(x+k*.29,y,z-.262,x-k*.29,y+.422,z-.262,.011,p===1358?'#7d512d':'#cda467')
+  }
  }
  mode='roof'
  const left=X(848),right=X(1462),span=right-left
@@ -4328,25 +4548,64 @@ zone='白顶内景'
    item('ball',x+.063,2.372+.217*sin(i*6+j),z+.067*j,.009,.112,.065,j%2?'#7d8876':'#4c5c52',[.46*j,0,0])
   }
  }
- // 0742, 0744, 0747, 0758. Timber floors, mirror surrounds, side tables, framed hearths.
+ // 0705–0716: paired walls, four vertical ink mounts opposite the landscape.
+ const longZ=Z(926)
+ B(X(525),2.256,longZ,.078,1.456,3.839,'#4a342b')
+ art66(X(525)-.043,2.256,longZ,3.738,1.358,-PI/2,'ink')
+ for(let s of [-1,1]){
+  knot66(X(524),2.64,longZ+s*3.014,-PI/2)
+  knot66(X(293),2.64,longZ+s*3.014,PI/2)
+ }
+ for(const z of [784.7,1094.7]){
+  B(X(408),2.096,Z(z),.36,3.31,.16,'#fff5e7',0,'plaster65')
+  knot66(X(408),2.61,Z(z)+(z<900?.111:-.111),z<900?0:PI)
+ }
+ B(X(322),.902,Z(794),1.591,.9,.618,'#644d38',0,'oak50')
+ ac53(X(511),Z(796))
+ for(const z of [877,968]){
+  B(X(509),1.124,Z(z),1.17,.118,1.17,'#aa7037',0,'oak50')
+  for(let i of [-1,1])for(let j of [-1,1])B(X(509)+.471*i,.748,Z(z)+.471*j,.074,.61,.074,walnut)
+ }
+ // Decorative strips and vents. The central dropped beam lines up with the pier.
+ mode='roof'
+ rect61(403,413,781,1099,3.578,3.882,'#f9f3e5','plaster65')
+ for(const p of [349,462])for(const q of [851,1037]){
+  B(X(p),3.85,Z(q),.39,.042,.39,'#d7d0c2')
+  for(let i=-3;i<=3;i++)B(X(p)+.038*i,3.824,Z(q),.017,.016,.289,'#716963')
+ }
+ mode='main'
+ suites66()
+ // 0744, 0747, 0758. Retain the corrected wall assignment. Build the
+ // recessed hearth out of jambs, head and back instead of a solid block.
  for(const [p,end] of [[529,689],[689,848]]){
-  const x=X(end-4),z=Z(971)
-  B(x,2.148,z,.088,1.48,4.98,'#664633',0,'oak50')
-  B(x-.052,2.148,z,.037,1.364,4.838,'#87999e',0,'inox56')
-  B(x-.078,1.383,z,.164,.066,5.12,'#7d593c')
-  const u=X(p+12)
-  B(u,1.05,z,.72,1.22,1.93,'#a08b74',0,'masonry63')
-  B(u+.37,.918,z,.04,.831,1.14,'#463932')
-  B(u+.397,.542,z,.18,.16,1.34,'#907759',0,'brick50')
-  B(u,1.723,z,.88,.124,2.21,'#bcab93',0,'stone50')
-  B(u-.149,2.284,z,.352,1.008,1.167,'#a5927c',0,'masonry63')
-  for(let s of [-1,1]){
-   B(X(p+5),2.357,z+s*2.61,.115,.895,1.468,'#47342b')
-   B(X(p+5)+.063,2.357,z+s*2.61,.023,.81,1.387,'#c4a47a')
-  }
-  const tx=X(p+92),tz=Z(875)
-  B(tx,1.201,tz,1.74,.087,.919,'#5c392a',0,'oak50')
-  for(let i of [-1,1])for(let j of [-1,1])B(tx+.751*i,.803,tz+.352*j,.077,.748,.077,walnut)
+  const x=X(end-3.5),z=Z(967),brick='#a07966'
+  B(x,2.107,z,.067,1.663,7.64,'#513321',0,'oak50')
+  B(x-.042,2.107,z,.027,1.534,7.541,'#796352',0,'mirror66')
+  B(x-.084,1.267,z,.158,.061,7.795,'#795536')
+  at(X(p+3.1),0,z,PI/2,()=>{
+   B(0,1.149,.065,2.526,1.397,.113,'#674337',0,'hearth66')
+   for(let s of [-1,1])B(s*.902,1.05,.333,.718,1.197,.643,brick,0,'hearth66')
+   B(0,1.468,.328,1.097,.356,.649,brick,0,'hearth66')
+   B(0,1.746,.324,2.526,.205,.638,brick,0,'hearth66')
+   B(0,1.913,.351,2.586,.129,.723,'#b87b63',0,'hearth66')
+   B(0,2.598,.137,1.494,1.27,.273,brick,0,'hearth66')
+   for(let s of [-1,1])B(s*.778,2.512,.259,.088,1.348,.085,'#962b21')
+   for(let k=0;k<2;k++){
+    drape('hearthRibbon66',-.804+k*.804,3.288,.354,.804,.086,.142,'#8f261e')
+   }
+   B(0,2.625,.363,.075,.369,.208,'#382d27')
+   B(0,2.516,.505,.176,.26,.153,'#fbdfaa')
+   for(let s of [-1,1]){
+    B(s*.092,2.514,.602,.023,.294,.018,iron)
+    B(0,2.516+s*.148,.511,.222,.032,.218,iron)
+   }
+   C(0,2.731,.51,.162,.144,iron,'cone')
+   for(let s of [-1,1]){
+    B(s*2.833,2.166,.023,1.762,1.335,.045,'#634633')
+    const style=p===529?(s<0?'field':'gold'):s>0?'grove':'field'
+    art66(s*2.833,2.166,.052,1.734,1.307,0,style)
+   }
+  })
  }
  // 0731. Wainscot, high window, rails and flush hardware. Counts remain provisional.
  for(let p of [529,689]){
@@ -4356,7 +4615,7 @@ zone='白顶内景'
   B(x,2.744,z-.054,1.111,.381,.038,'#97acaa')
   B(x,2.744,z-.079,.041,.385,.029,frame)
   B(x,1.356,z-.102,1.091,.044,.049,'#cda345')
-  B(X(p+8),1.069,Z(826),.274,.569,.621,'#f5f1e8')
+  B(X(p+4),1.361,Z(811),.076,.059,.832,'#d3a341')
   for(let k of [-1,1])item('cyl',X(p+22)+k*.19,1.523,Z(789),.028,.201,.028,'#aeb7ba',0,'inox56')
   B(X(p+22),1.622,Z(789),.451,.049,.067,'#aeb7ba',0,'inox56')
  }
@@ -4380,6 +4639,13 @@ zone='白顶内景'
  B(X(189),3.725,Z(188.5),.163,.191,2.601,'#c7c5bf',0,'inox56')
  B(X(1758),3.322,Z(569),.155,.127,3.666,'#beb6a9',0,'inox56')
  mode='roof'
+ // 0890, 0929–31. The roll-up doorway interrupts the translucent fascia.
+ for(const [a,b] of [[418,533],[605,1070]]){
+  rect61(1754.7,1755.5,a,b,2.968,3.78,'#98b5ac','inox56')
+  for(let y of [3,3.19,3.38,3.57,3.76])B(X(1756),y,Z((a+b)/2),.032,.023,Z(b)-Z(a),'#637974')
+  for(let k=a;k<=b;k+=52)B(X(1756),3.37,Z(k),.04,.808,.048,'#50605d')
+ }
+ for(let j=0;j<16;j++)B(X(1754.5+j*5),3.788,Z(744),.214,.042,Z(1070)-Z(418),j%2?'#86644d':'#79573f',0,'oak50')
  for(let j=0;j<17;j++)B(X(1790),3.804,Z(166+j*64),3.325,.161,.094,'#51463b')
  B(X(1807),3.483,Z(618),.411,.278,.114,'#42433f')
  B(X(1807),3.483,Z(616),.369,.216,.067,'#fff8d1',0,light)
@@ -4388,7 +4654,7 @@ zone='白顶内景'
 
 zone='白顶内景'
 {
- const X=xx61,Z=zz61
+ const X=xx61,Z=zz61,front=cad56.front
  // End of the entry aisle. The store door is on the right looking at the desk.
  at(X(246),0,Z(1187),PI/2,()=>{
   B(0,2.31,0,4.01,3.75,.043,'#1c4532')
@@ -4418,19 +4684,121 @@ zone='白顶内景'
   textSign('欢迎您',-1.398,1.197,.469,.401,.131,'#ffebc6')
   for(let sign of [-1,1])B(-1.398+.16*sign,.682,.435,.044,.469,.062,oak)
  })
- // 0789: basin and towel hooks. Exact location of fittings is approximate.
+// 0782–0784 and 0789–0793: corner washstand, tile band, wall tank,
+ // squat pan and a separate urinal. Keep the route from the door unobstructed.
  for(const [lo,hi] of [[1217,1374],[1374,1462]]){
-  rect61(lo+2,hi-2,728,729,.445,1.724,'#cdb188','tile53')
-  rect61(hi-4,hi-3,729,810,.445,1.724,'#cdb188','tile53')
+  const small=lo===1374,mat=small?'tile53':'mosaic66'
+  rect61(lo+3,hi-3,727.68,728.52,.435,1.842,'#e2c7a6',mat)
+  rect61(lo+3,small?1420:hi-3,811.48,812.32,.435,1.842,'#e2c7a6',mat)
+  if(small)rect61(1450,hi-3,811.48,812.32,.435,1.842,'#e2c7a6',mat)
+  rect61(hi-3.7,hi-2.7,729,811,.435,1.845,'#dec3a1',mat)
+  if(small)rect61(lo+2.7,lo+3.7,729,811,.435,1.845,'#dec3a1','tile53')
+  const p=small?1396:1250,x=X(p),z=Z(742)
+  B(x,.847,z,.938,.811,.682,'#cead7d',0,'stone50')
+  B(x,1.263,z,.984,.062,.734,'#e3c28b',0,'stone50')
+  B(x,.888,z+.346,.622,.437,.02,'#655440')
+  basin64(x,1.294,z,.288)
+  B(x,2.164,Z(729.6),.93,1.218,.037,'#bcc0b9',0,'inox56')
+  C(x-.26,1.474,z-.198,.026,.351,steel)
+  B(x-.171,1.643,z-.198,.201,.039,.042,steel)
+  const toilet=hi-34
+  B(X(toilet),1.482,Z(731),.412,.469,.174,ivory)
+  C(X(toilet),.886,Z(733),.029,.798,'#ece6d6')
+  B(X(toilet),.452,Z(744),.594,.039,.754,ivory)
+  B(X(toilet),.477,Z(744),.277,.019,.517,'#938d80')
+  for(let k of [-1,1])B(X(toilet)+k*.215,.484,Z(744),.118,.038,.612,'#f9f6ee')
+  B(X(hi-5),1.047,Z(748),.069,.057,.674,'#efb51d')
+  for(let k of [-1,1])B(X(hi-4),1.047,Z(748)+k*.299,.15,.057,.064,'#efb51d')
+  const ux=X(hi-7),uz=Z(780)
+  B(ux,1.099,uz,.23,.738,.454,'#faf7e9')
+  O(ux-.102,.843,uz,.224,.166,.223,ivory)
+  O(ux-.143,.94,uz,.147,.05,.164,'#bcb3a2')
+  C(ux,1.558,uz,.028,.193,steel)
+  B(X(hi-4),2.706,Z(768),.078,.543,1.524,iron)
+  B(X(hi-5),2.706,Z(768),.066,.466,1.421,'#73939e')
+  B(X(hi-6),2.706,Z(768),.061,.479,.041,iron)
+  mode='roof'
+  rect61(lo,hi,725,815,3.286,3.42,'#ac8054','oak50')
+  for(let q=730;q<815;q+=6)B(X((lo+hi)/2),3.281,Z(q),X(hi)-X(lo),.017,.015,'#71432a')
+  mode='main'
  }
- for(let p of [1250,1400]){
-
-  C(X(p),1.483,Z(733),.028,.29,steel)
-  B(X(p),1.615,Z(736),.046,.043,.269,steel)
-  B(X(p),1.329,Z(735),.151,.051,.286,steel)
-  B(X(p),1.582,Z(739),.049,.087,.048,steel)
-  for(let j=0;j<4;j++)B(X(p+15+j*3),1.545,Z(730),.025,.063,.086,steel)
+ // 0765/0768/0771. The foliage inset is edged with masonry, and the
+ // timber truss continues across the open transition to the wooden floor.
+ const face=X(856),cz=Z(950)
+ for(let y of [1.206,3.556])B(face,y,cz,.12,.139,8.49,'#b48260',0,'hearth66')
+ for(let s of [-1,1])B(face,2.374,cz+s*4.177,.12,2.33,.153,'#bb8a67',0,'hearth66')
+ B(face,3.879,cz,.211,.349,5.451,'#432a1d',0,'oak50')
+ B(X(866),.926,Z(855),.769,.958,1.077,'#5b3d27',0,'oak50')
+ B(X(866),1.536,Z(855),.594,.235,.519,'#272226')
+ mode='roof'
+ // The original partition stopped at 3.85, leaving the truss open to room 2.
+ rect61(846,850,782,1099,3.846,6.104,'#f2e7d3','brick50')
+ rect61(1459,1461,816,1099,3.825,6.049,'#f3e4ce','brick50')
+ rect61(1216,1462,812,817,3.838,5.663,'#f9ecd5','brick50')
+ for(const p of [852,1217,1459]){
+  const x=X(p),zp=Z(956)
+  B(x,4.916,zp,.154,.178,11.51,'#52301c',0,'oak50')
+  for(let k of [-1,1]){
+   stick(x,4.986,zp+k*5.72,x,6.608,zp,.078,walnut)
+   stick(x,4.979,zp+2.857*k,x,5.79,zp+2.857*k,.047,walnut)
+   stick(x,4.98,zp+2.86*k,x,6.57,zp,.054,walnut)
+  }
+  stick(x,4.971,zp,x,6.55,zp,.068,walnut)
  }
+ for(let z of [875,955,1035])shade50(X(1362),Z(z),4.19)
+ mode='main'
+ // 0773/0776/0785. Preserve the end wall; floral and tree panels flank the screen.
+ for(let k of [-1,1]){
+  const z=Z(958)+4.364*k
+  art66(X(1458),2.739,z,1.457,2.726,-PI/2,k<0?'blossom':'grove')
+ }
+ // Low brick backing to the white screen, kept behind the console.
+ B(X(1458),1.541,Z(958),.101,2.192,3.17,'#a47a5b',0,'hearth66')
+ // 0772/0903/0904: gathered blinds, knots, fascias and a hanging red banner.
+ for(const p of [988,1105,1224,1343]){
+  knot66(X(p),3.074,front-.45,PI)
+ }
+ B(X(894),3.817,front-.146,3.516,.397,.096,'#9d261b')
+ textSign('滕家庄园欢迎您',X(894),3.816,front-.205,3.185,.307,'#f9cf86',PI)
+ // IMG 0925, 0928. The stone strips run across the two lobby doorways.
+ B(X(884),.442,Z(728),X(913)-X(855),.012,.283,'#934e32',0,'stone50')
+ B(X(848),.442,Z(753),.299,.012,Z(781)-Z(725),'#934e32',0,'stone50')
+ // 0717 and 0753–0760: high bathroom lights, fan-shaped plaques on the aisle.
+ for(let p of [529,689]){
+  B(X(p+32),2.476,Z(777.4),1.022,.55,.048,'#392d24')
+  B(X(p+32),2.476,Z(776.6),.938,.467,.034,'#67747c')
+  B(X(p+32),2.476,Z(775.9),.034,.515,.033,'#47372b')
+ }
+ for(const [p,t] of [[518,'仁'],[590,'礼'],[712,'信']]){
+  at(X(p),1.853,Z(776),PI,()=>{
+   for(let i=0;i<14;i++){
+    const a=(i-7)*.112,b=a+.112
+    for(const rr of [.418,1.011])
+     stick(rr*sin(a),rr*cos(a)-.704,0,rr*sin(b),rr*cos(b)-.704,0,.018,'#7e251c')
+    B(.717*sin(a+.056),.717*cos(a+.056)-.704,0,.09,.588,.019,'#f4e6c9',[0,0,-a-.056])
+   }
+   textSign(t,0,.011,.021,.401,.401,'#221e19')
+  })
+ }
+ // 0924: red ornament centered between panes with a green exit light.
+ for(const p of [553,708]){
+  B(X(p),2.105,Z(729),.581,2.942,.114,'#ede3d3')
+  knot66(X(p),2.292,Z(731),0)
+  B(X(p),.741,Z(731),.429,.152,.056,leaf)
+  textSign('←',X(p),.746,Z(732),.23,.126,'#ddffe8')
+ }
+ // 0795/0809: short linked seats sit against the metal wall, clear of D2 and D3.
+ zone='中廊内景'
+ for(const p of [736,1105]){
+  for(let j=-1;j<=1;j++){
+   const x=X(p)+.677*j,z=Z(673)
+   B(x,.896,z,.612,.079,.466,'#b4884a',0,'oak50')
+   B(x,1.125,z-.218,.61,.431,.061,'#bd8e51',[-.184,0,0],'oak50')
+   for(let s of [-1,1])B(x+.224*s,.655,z,.042,.419,.038,steel)
+  }
+  B(X(p),.787,Z(673),1.985,.054,.074,steel)
+ }
+ zone='白顶内景'
  // 0787: timber purlins following the existing roof pitches.
  mode='roof'
  for(let k of [-1,1])for(let j=0;j<25;j++){
@@ -4443,7 +4811,7 @@ zone='白顶内景'
 zone='白顶内景'
 // Open working aisle from the cross passage to the washing bay. No separate wash-up room.
 v61(1587,154,661,[],...stone61)
-h61(418,1587,1752,[[1647,1687,'冰库','timber',2.34]],...stone61)
+h61(418,1587,1752,[[1647,1687,'冰库','metal63',2.34]],...stone61)
 // IMG 0867/0868. Interior serving window above a solid sill. No new doorway.
 h61(1070,1462,1584,[[1462,1502,'厨房 · 冷菜前室']],...stone61)
 h61(1070,1728,1752,[],...stone61)
@@ -4602,6 +4970,64 @@ board50('冷菜保鲜区',xx61(1541),zz61(1094),1.98,-PI/2,3)
   C(x-.43,1.51,z,.035,.39,rim)
   B(x-.28,1.71,z,.33,.054,.058,rim)
  }
+  // 0867–0874: solid double cabinets and the glass-front plate warmer.
+ // The service window and the walking line through 1094 stay free.
+ const fridge66=(u,v,angle,glass)=>{
+  at(xx61(u),.467,zz61(v),angle,()=>{
+   const shell=glass?'#30353b':'#a2aaac'
+   B(0,1.046,0,1.273,2.092,.779,shell,0,'inox56')
+   B(0,1.935,.399,1.254,.27,.036,shell)
+   B(.236,1.953,.428,.178,.065,.031,'#282b2d')
+   O(.263,1.945,.446,.019,.013,.006,'#cc592f')
+   for(let side of [-1,1]){
+    const x=side*.303
+    if(glass){
+     B(x,.937,.399,.553,1.65,.021,'#242425')
+     for(let i=0;i<5;i++){
+      B(x,.159+i*.314,.473,.55,.023,.184,rim)
+      dishes(x,.173+i*.314,.512,5)
+     }
+     B(x,.939,.672,.57,1.681,.026,'#adc4cb',0,'glass50')
+    }else{
+     for(let k=0;k<2;k++)B(x,.501+.867*k,.41,.589,.831,.052,'#c1c6c7',0,'inox56')
+    }
+    B(.059*side,1.156,glass?.716:.49,.039,.533,.055,'#3b3e42')
+   }
+   for(let i=0;i<5;i++)B(-.288,1.843+i*.043,.447,.517,.014,.023,dark)
+  })
+ }
+ fridge66(1736,1147,-PI/2,true)
+ fridge66(1736,1190,-PI/2,false)
+ fridge66(1561,1171,PI/2,false)
+ B(xx61(1663),3.19,zz61(1241),1.278,.342,.22,'#e4e0d6')
+ B(xx61(1663),3.092,zz61(1237),1.064,.04,.066,'#484a43')
+ // The open rack, trays and dish cart are not built-in walls.
+ function rack66(u,v){
+  const x=xx61(u),z=zz61(v)
+  for(let i of [-1,1])for(let k of [-1,1])B(x+.398*i,1.482,z+.728*k,.043,2.053,.044,'#4c4e52')
+  for(let i=0;i<4;i++){
+   B(x,.664+i*.551,z,.852,.059,1.539,inox,0,'inox56')
+   if(i%2)basket(x,.696+i*.551,z)
+   else for(let j of [-1,1])dishes(x,.699+i*.551,z+j*.36,6)
+  }
+ }
+ rack66(1736,1113);rack66(1560,1137)
+ for(let p of [473,519,605]){
+  rack66(1734,p)
+ }
+ for(let p of [1607,1655,1703]){
+  B(xx61(p),1.323,zz61(1079),1.98,.069,.493,rim,0,'inox56')
+  for(let n=0;n<3;n++)dishes(xx61(p)+.596*(n-1),1.37,zz61(1079),n+1)
+ }
+ // 0883/0887/0888: grey insulated door surround, metal service shelves.
+ for(let u of [1617,1719])B(xx61(u),1.907,zz61(421),2.566,2.942,.059,'#777c80',0,'panel56')
+ B(xx61(1669),3.175,zz61(421),7.164,.636,.071,'#777c80',0,'panel56')
+ for(let j=0;j<4;j++){
+  const z=zz61(668+j*34)
+  bench(xx61(1734),z,1.27,1.283)
+  for(let k=0;k<2;k++)dishes(xx61(1734),1.31,z-.326+k*.589,5+j)
+  basket(xx61(1734),.689,z)
+ }
  for(const p of [1583,1632,1681,1730]){
   bench(xx61(p),zz61(1221),2.13,1.22);dishes(xx61(p),1.31,zz61(1221),4)
  }
@@ -4664,11 +5090,14 @@ board50('女卫生间',xx61(241),zz61(666),1.64,0,2.98)
 board50('男卫生间',xx61(241),zz61(720),1.64,PI,2.98)
 board50('厨房重地',xx61(1517),zz61(667),2.1,0,2.67)
 v61(288,222,661,[],...metal61)
+// IMG 0805. Line the washroom face without changing the stage-side metal wall.
+rect61(284,284.95,225,658,.433,3.534,'#e0e2df','panel56')
+B(xx61(283.62),1.998,zz61(441.5),.072,.081,zz61(658)-zz61(225),'#a6aaab',0,'inox56')
 h61(222,181,288,[],...metal61)
 v61(288,725,1099)
 for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
  rect61(181,288,lo,hi,.41,.432,'#9ca9a5','stone50')
- // Stall fittings are schematic. Keep the door side free for basins.
+ // 0799–0806. Preserve provisional stall count, keep the entrance aisle clear.
  const base=sign<0?hi-76:lo+76
  for(let j=0;j<6;j++){
   const y=base+sign*j*41
@@ -4680,14 +5109,26 @@ for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
   C(xx61(199),.64,zz61(m),.31,.42,ivory)
   B(xx61(189),1.03,zz61(m),.31,.65,.57,ivory)
  }
- for(let j=0;j<3;j++){
-  const z=zz61(base+sign*(j*31+16))
-  B(xx61(276),.89,z,.74,.92,1.2,'#e3e0d9')
-  B(xx61(276),1.316,z,.79,.061,1.22,ivory,0,'stone50')
-  C(xx61(282),1.471,z,.028,.326,steel)
-  B(xx61(279),1.637,z,.277,.046,.046,steel)
-  basin64(xx61(276),1.349,z,.291)
-  B(xx61(284),2.03,z,.052,.96,1.18,'#b7c4c5',0,'inox56')
+ // A single white vanity sits in the recess before the first brick return.
+ {
+  const x=xx61(204),z=zz61(base-sign*14)
+  B(x,.841,z,1.013,.812,.639,'#eeeae3')
+  B(x,1.267,z,1.048,.066,.674,ivory,0,'stone50')
+  basin64(x,1.301,z,.261)
+  for(const k of [-1,1])B(x+k*.054,1.059,z-sign*.332,.022,.183,.037,'#353a36')
+  C(x-.325,1.438,z+sign*.167,.026,.291,steel)
+  B(x-.247,1.577,z+sign*.167,.186,.042,.046,steel)
+  B(x,2.029,zz61(base-sign*2.9),.985,1.257,.035,'#b2bfbf',0,'inox56')
+  B(xx61(189),.69,z,.325,.476,.327,'#3b4549')
+ }
+ if(sign>0)for(let j=0;j<4;j++){
+  const x=xx61(280),z=zz61(base+36+j*34)
+  B(x,1.06,z,.231,.873,.48,'#fbfaf6')
+  O(x-.128,.839,z,.281,.176,.241,ivory)
+  O(x-.181,.932,z,.189,.071,.175,'#b3b6ac')
+  C(x,1.562,z,.022,.204,steel)
+  B(xx61(284),1.827,z,.067,.223,.308,'#685b4b')
+  B(xx61(283),1.821,z,.042,.161,.25,'#dad2bd')
  }
  // IMG 0799: exposed brick returns, dark stall doors, closely spaced timber battens.
  for(let j=0;j<6;j++){
@@ -4703,8 +5144,14 @@ for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
  B(xx61(216),1.57,zz61(base-sign*3),.33,.281,.128,'#62605a')
  mode='roof'
  rect61(181,288,lo,hi,3.62,3.77,'#f0eada')
- for(let j=lo+3;j<hi;j+=4)B(xx61(235),3.512,zz61(j),4.56,.107,.078,'#926541',0,'oak50')
- for(let x of [211,264])B(xx61(x),3.579,zz61((lo+hi)/2),.071,.033,zz61(hi)-zz61(lo),'#ffebbb',0,light)
+ if(sign>0){
+  for(let j=lo+3;j<hi;j+=4)B(xx61(235),3.512,zz61(j),4.56,.107,.078,'#926541',0,'oak50')
+  for(let x of [211,264])B(xx61(x),3.448,zz61((lo+hi)/2),.071,.033,zz61(hi)-zz61(lo),'#ffebbb',0,light)
+ }else{
+  rect61(184,285,lo,hi,3.53,3.61,'#a6a9a6','panel56')
+  for(let j=lo+9;j<hi;j+=44)B(xx61(235),3.454,zz61(j),4.56,.131,.064,'#666d73',0,'inox56')
+  for(let j=lo+33;j<hi;j+=73)B(xx61(251),3.393,zz61(j),.09,.054,1.438,'#eff7fc',0,light)
+ }
  mode='main'
 }
 
@@ -4716,16 +5163,30 @@ for(const [a,b] of [[288,425],[494,777],[852,1194],[1269,1587]])
  curtain50(xx61((a+b)/2),zz61(159),xx61(b)-xx61(a),6.22,'#cfab7e')
 for(const [a,b] of cad56.field)curtain50(xx61((a+b)/2),zz61(159),xx61(b)-xx61(a),2.66,linen,0,3.91)
 for(const end of [-1,1]){
- const pale=end===1,X=xx61(pale?1581:294),back=pale?'#c79f72':'#4a3342',scarf=pale?'#ffefd3':'#583c4d'
+ const pale=end===1,X=xx61(pale?1581:294),back=pale?'#c79f72':'#4a3342',scarf=pale?'#ffefd3':'#775468'
  const [a,b]=pale?[1477,1587]:[288,377]
- rect61(a,b,222,605,.435,.827,'#4f3a33','oak50')
- rect61(a,b,222,605,.827,.888,pale?'#958780':'#a35f50','oak50')
+ rect61(a,b,222,605,.435,.827,'#2b292c')
+ rect61(a,b,222,605,.827,.888,pale?'#767682':'#55454b','fabric50')
+ // 0835/0841. Low platform edges, short stair and a pair of freestanding speakers.
+ const lip=xx61(pale?a:b)
+ for(let i=-6;i<=6;i++)B(lip,.647,middle+i*1.108,.066,.387,.052,'#74757a',0,'inox56')
+ for(const y of [.487,.791])B(lip,y,middle,.075,.044,15.14,'#7a7b82',0,'inox56')
+ for(const s of [-1,1]){
+  const x=xx61(pale?1535:335),z=middle+s*5.476
+  C(x,1.651,z,.033,1.54,'#28282c')
+  B(x,2.59,z,.449,.811,.491,'#1e2022')
+  for(let i=0;i<3;i++)stick(x,1.32,z,x+.33*sin(i*tau/3),.89,z+.33*cos(i*tau/3),.02,iron)
+ }
  at(X,0,middle,-end*PI/2,()=>{
   curtain50(0,0,15.18,6.17,back)
-  for(let i=0;i<2;i++)B(0,.537+i*.106,pale?4.37-i*.395:4.32-i*.395,3.16,.21+i*.21,.395,'#957764')
+  for(let i=0;i<2;i++)B(0,.537+i*.106,(pale?4.976:3.986)-i*.395,1.743,.21+i*.21,.395,'#544441')
   if(pale)for(let k of [-1,1]){
     B(k*6.12,3.061,.227,2.84,4.276,.13,'#b79c6a')
     B(k*6.12,3.061,.309,2.74,4.16,.045,'#192532')
+  }
+  // IMG 0815: upper arcs and overlapping lower folds on the plum backdrop.
+  if(!pale)for(let j=0;j<4;j++){
+   drape('plumFold66',-7.46+j*.263,6.612-j*.078,.178+j*.053,13.869,.334,1.27+.33*j,j%2?'#613f57':'#82586a')
   }
   for(let k of [-1,1])drape('endSmall50',-4.94+(k+1)*2.31,6.47,.252,5.26,.99,2.83,scarf)
   drape('endLarge50',-4.336,6.44,.397,8.672,1.67,3.08,scarf)
@@ -4736,12 +5197,36 @@ for(const end of [-1,1]){
  })
 }
 
-rect61(1187,1477,384,455,.436,.823,'#765c4c','oak50')
-rect61(1187,1477,384,455,.823,.888,'#dfbe91','fabric50')
-for(const p of [386,453])rect61(1187,1477,p-1,p+1,.888,.903,gold)
-for(let i=0;i<2;i++)B(xx61(1174+i*8),.537+i*.106,zz61(419.5),.37,.21+i*.21,2.78,'#b59777')
-for(const p of [550,933,1385])ac53(xx61(p),zz61(172))
-for(const p of [402,718,1093,1465])ac53(xx61(p),zz61(643),PI)
+rect61(1187,1477,384,455,.436,.823,'#242429')
+rect61(1187,1477,384,455,.823,.888,'#747989','fabric50')
+for(let p of [384,455]){
+ for(let j=0;j<9;j++)B(xx61(1187+36*j),.643,zz61(p),.049,.419,.054,'#939597',0,'inox56')
+ for(let y of [.503,.784])B(xx61(1332),y,zz61(p),xx61(1477)-xx61(1187),.032,.06,'#94979c',0,'inox56')
+}
+for(let i=0;i<2;i++)B(xx61(1174+i*8),.537+i*.106,zz61(419.5),.37,.21+i*.21,2.78,'#504847')
+// 0811/0819/0829/0833. The metal partition is behind the champagne
+// drapery. Keep all five door leaves clear, including the upper valances.
+for(const [a,b] of [[288,588],[621,848],[921,989],[1023,1188],[1221,1335],[1368,1587]]){
+ curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),6.22,'#d6b281',PI)
+}
+for(const [a,b] of cad56.gates)
+ curtain50(xx61((a+b)/2),zz61(655),xx61(b)-xx61(a),3.568,'#d1ac7b',PI,3.086)
+// 0819/0823. Commercial floor units, wide black top outlet and twin returns.
+function cabinet66(p,z,angle){
+ at(xx61(p),.439,zz61(z),angle,()=>{
+  B(0,.936,0,1.316,1.866,.54,'#f3eee4')
+  B(0,1.603,.28,1.273,.439,.041,'#25272a')
+  for(let j=0;j<6;j++)B(0,1.431+j*.061,.31,1.231,.014,.019,'#454547')
+  for(const y of [.031,.934])B(0,y,.292,1.316,.069,.048,'#222327')
+  for(let k of [-1,1]){
+   B(k*.317,.488,.282,.572,.766,.026,'#959596')
+   for(let j=0;j<14;j++)B(k*.317,.14+j*.052,.306,.569,.026,.026,'#f8f8f2')
+  }
+  B(.391,1.203,.289,.238,.048,.021,iron)
+ })
+}
+for(const p of [550,933,1385])cabinet66(p,172,0)
+for(const p of [402,718,1093,1465])cabinet66(p,643,PI)
 rect61(765,789,319,509,.44,1.23,'#875562','fabric50')
 rect61(764,790,318,510,1.23,1.29,'#a47080','fabric50')
 for(let j=0;j<8;j++)C(xx61(777),1.32,zz61(331+j*23),.237,.045,ivory)
@@ -4777,7 +5262,8 @@ for(let j=0;j<10;j++){
  }
  for(let i=0;i<8;i++){
   const pitch56=(zz61(661)-zz61(154))/8,z=cz56(0)+i*pitch56,y=8.76-Math.abs(i-3.5)*.51,tilt=(3.5-i)*.14
-  cloth('ceiling50'+i,26,18,(u,v)=>[(v-.5)*5.74,y+tilt*(u-.5)-1.025*4*u*(1-u)-.025*sin(v*78+sin(PI*u)*1.1)-.118*sin(v*PI),pitch56*u],x,0,z,'#fff0d7',0,'fabric50')
+  // 0817/0828: narrow separated swags, visible dark grid in the intervals.
+  for(let k of [-1,1])cloth('ribbon66_'+i,20,10,(u,v)=>[(v-.5)*1.81,y+tilt*(u-.5)-.896*4*u*(1-u)-.018*sin(v*37+sin(PI*u)*1.1)-.07*sin(v*PI),pitch56*u],x+k*run56/40,0,z,'#efd3a6',0,'fabric50')
  }
  if(j%2===0)for(const v of [2.2,6.3,10.46,14.56])crown(x-2.79,cz56(v),5.47,true)
  else fan50(x,middle,6.06)
@@ -13513,19 +13999,23 @@ const rooms50={
  channelview:['廊桥 · 金鱼池',58.84,145.26,55.13,149.24,-.46],
  annexside:['主路 · 附房',46.93,133.83,53.1,125.01,.1],
  reception:view61('前台',367,1178,243,1187,-.041),
- publicWC:view61('公共卫生间',246,776,229,1008,-.04),
- privateWC:view61('一号包厢洗手间',1402,790,1401,739,-.28),
+ ladiesWC:view61('女卫生间',248,592,249,359,.008),
+ publicWC:view61('公共卫生间',250,775,251,1008,-.045),
+ privateWC:view61('一号包厢洗手间',1394,798,1422,740,-.31),
  iceRoom:view61('冰库 · 设备示意',1667,385,1668,161,-.055),
- coldRoom:view61('冷菜保鲜区 · 示意',1571,1100,1711,1218,-.084),
+ coldRoom:view61('冷菜保鲜区',1571,1100,1711,1180,-.084),
  washStation:view61('后厨备餐通道',1669,777,1667,534,-.052),
  arrivalhall:view61('入口侧廊',282,1176,985,1170),
  dining:view61('左侧大厅',884,1092,1064,801),
- sidehall:view61('临窗餐区',869,1129,1190,1108,.038),
- windowPiers:view61('临窗墙柱',1176,920,1330,1099,.081),
- privatelane:view61('包厢走廊',842,753,451,751),
+ sidehall:view61('临窗餐区',891,1126,1264,1173,.072),
+ windowPiers:view61('临窗墙柱',1306,869,1348,1099,.133),
+ privatelane:view61('包厢走廊',755,746,461,755),
  private4:view61('四号包厢',472,806,389,983),
- private3:view61('三号包厢',651,821,601,1015),
- private2:view61('二号包厢',809,821,757,1015),
+ hearth2:view61('二号包厢 · 壁炉',831,964,701,967,.033),
+ hearth3:view61('三号包厢 · 壁炉',673,963,540,967,.033),
+ landscape4:view61('四号包厢 · 山水画',311,954,527,925,.011),
+ private3:view61('三号包厢',667,805,600,1010,.036),
+ private2:view61('二号包厢',821,805,769,1010,.036),
  corridor:view61('玻璃过道',1098,692,602,695,.007),
  banquet:view61('千人宴会厅',891,416,1511,419,.055),
  reversehall:view61('深色舞台',713,413,293,412,.055),
@@ -13533,10 +14023,11 @@ const rooms50={
  kitchen:view61('厨房',1525,738,1699,994),
  washprep:view61('洗菜区',1674,633,1608,480),
  serviceexit:view61('后厨河侧出口',1704,569,1818,569,-.021),
+ riverEave:view61('河侧雨棚',1790,510,1775,850,.132),
  riverside:view61('河侧檐下',1799,569,1635,569,-.018),
  stageexit:view61('深色舞台出口',331,188,153,188,-.02),
  stageoutside:view61('主路回看舞台',124,188,422,188,-.02),
- woodbay:view61('一号包厢',1168,1021,1428,903),
+ woodbay:view61('一号包厢',1184,958,1459,956,.062),
  mainentry:view61('格栅门与 D2',884,804,884,594),
  fishbridge:['廊桥与金鱼池']
 }
@@ -13634,23 +14125,24 @@ function close50(home=true){
 // Only the loopback server knows the private album. No filenames or paths in exported plans.
 const shots56={
  roadcorner:[8755,8754,918,920,921,922],pondcorner:[918,919,920,921,922],channelview:[919,918,917,921],annexside:[2822,2823,2824,8755],
- reception:[908,913,911,915],publicWC:[799,798,800,801,802,803,804,805,806,807],privateWC:[789,790,791,792,793,794],
+ reception:[908,913,911,915],ladiesWC:[805,806,804],publicWC:[800,799,798,801,802,803,804,805,806,807],privateWC:[789,790,791,792,793,794],
  iceRoom:[864,865,866],coldRoom:[870,868,867,876],washStation:[862,863,867,868,876],
  inside:[795,811,844,859,890,946,922],fishbridge:[917,918,919,920,921,922,923],
  bridgewalk:[922,915,916,917,923],arrivalhall:[906,907,908,909,910,911,912,913,914,915],
  dining:[764,765,766,767,768,769,770,762,763,855,902,927,928],
  windowPiers:[772,771,773,904],
- sidehall:[903,904,905,906,907],privatelane:[717,718,719,720,721,722,723,724,725,726,727,753,754,755,756,760,924,925,926],
+ sidehall:[904,903,905,906,907],privatelane:[717,718,719,720,721,722,723,724,725,726,727,753,754,755,756,760,924,925,926],
+ hearth2:[758,759,757],hearth3:[744,743,747,749],landscape4:[711,705,708,716],
  private4:[715,716,704,705,706,707,708,709,710,711,712,713,714,718],
  private3:[742,743,744,745,746,747,748,749,750,751,752,728,729,730,731,732,733,734,735,736,737,738,739,740,741],
- private2:[757,758,759,756,760],
+ private2:[758,757,759,756,760],
  corridor:[795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,810,854,856,896,897,898,899,900,901],
  banquet:[828,830,834,835,836,837,838,839,840,841,842,846,847,848,849,850,851,852,853,702,703,829,831,832,833],
  reversehall:[815,816,811,812,813,814,817,818,819,820,821,822,823,824,825,826,827,843,844,845,944,945],
  pantryview:[857,858,859,860,893,894,895],
  kitchen:[875,861,862,863,864,865,866,867,868,869,870,871,872,873,874,876,877,878,879,880,881,882],
  washprep:[867,868,872,873,874,883,884,885,886,887,888],
- serviceexit:[889,890,891,892,929,930],riverside:[891,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943],
+ serviceexit:[889,890,891,892,929,930],riverEave:[930,929,931,890],riverside:[891,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943],
  stageexit:[946,947,948,945,944],stageoutside:[947,946,948,949,950],
  woodbay:[773,771,772,774,775,776,777,778,779,780,781,782,783,784,785,786,787,788,789,790,791,792,793,794],
  mainentry:[901,854,761,762,902,903,924,925,926,927,928]

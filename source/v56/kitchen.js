@@ -1,7 +1,7 @@
 zone='白顶内景'
 // Open working aisle from the cross passage to the washing bay. No separate wash-up room.
 v61(1587,154,661,[],...stone61)
-h61(418,1587,1752,[[1647,1687,'冰库','timber',2.34]],...stone61)
+h61(418,1587,1752,[[1647,1687,'冰库','metal63',2.34]],...stone61)
 // IMG 0867/0868. Interior serving window above a solid sill. No new doorway.
 h61(1070,1462,1584,[[1462,1502,'厨房 · 冷菜前室']],...stone61)
 h61(1070,1728,1752,[],...stone61)
@@ -159,6 +159,64 @@ board50('冷菜保鲜区',xx61(1541),zz61(1094),1.98,-PI/2,3)
   C(x-.121,1.668,z,.028,.122,rim)
   C(x-.43,1.51,z,.035,.39,rim)
   B(x-.28,1.71,z,.33,.054,.058,rim)
+ }
+  // 0867–0874: solid double cabinets and the glass-front plate warmer.
+ // The service window and the walking line through 1094 stay free.
+ const fridge66=(u,v,angle,glass)=>{
+  at(xx61(u),.467,zz61(v),angle,()=>{
+   const shell=glass?'#30353b':'#a2aaac'
+   B(0,1.046,0,1.273,2.092,.779,shell,0,'inox56')
+   B(0,1.935,.399,1.254,.27,.036,shell)
+   B(.236,1.953,.428,.178,.065,.031,'#282b2d')
+   O(.263,1.945,.446,.019,.013,.006,'#cc592f')
+   for(let side of [-1,1]){
+    const x=side*.303
+    if(glass){
+     B(x,.937,.399,.553,1.65,.021,'#242425')
+     for(let i=0;i<5;i++){
+      B(x,.159+i*.314,.473,.55,.023,.184,rim)
+      dishes(x,.173+i*.314,.512,5)
+     }
+     B(x,.939,.672,.57,1.681,.026,'#adc4cb',0,'glass50')
+    }else{
+     for(let k=0;k<2;k++)B(x,.501+.867*k,.41,.589,.831,.052,'#c1c6c7',0,'inox56')
+    }
+    B(.059*side,1.156,glass?.716:.49,.039,.533,.055,'#3b3e42')
+   }
+   for(let i=0;i<5;i++)B(-.288,1.843+i*.043,.447,.517,.014,.023,dark)
+  })
+ }
+ fridge66(1736,1147,-PI/2,true)
+ fridge66(1736,1190,-PI/2,false)
+ fridge66(1561,1171,PI/2,false)
+ B(xx61(1663),3.19,zz61(1241),1.278,.342,.22,'#e4e0d6')
+ B(xx61(1663),3.092,zz61(1237),1.064,.04,.066,'#484a43')
+ // The open rack, trays and dish cart are not built-in walls.
+ function rack66(u,v){
+  const x=xx61(u),z=zz61(v)
+  for(let i of [-1,1])for(let k of [-1,1])B(x+.398*i,1.482,z+.728*k,.043,2.053,.044,'#4c4e52')
+  for(let i=0;i<4;i++){
+   B(x,.664+i*.551,z,.852,.059,1.539,inox,0,'inox56')
+   if(i%2)basket(x,.696+i*.551,z)
+   else for(let j of [-1,1])dishes(x,.699+i*.551,z+j*.36,6)
+  }
+ }
+ rack66(1736,1113);rack66(1560,1137)
+ for(let p of [473,519,605]){
+  rack66(1734,p)
+ }
+ for(let p of [1607,1655,1703]){
+  B(xx61(p),1.323,zz61(1079),1.98,.069,.493,rim,0,'inox56')
+  for(let n=0;n<3;n++)dishes(xx61(p)+.596*(n-1),1.37,zz61(1079),n+1)
+ }
+ // 0883/0887/0888: grey insulated door surround, metal service shelves.
+ for(let u of [1617,1719])B(xx61(u),1.907,zz61(421),2.566,2.942,.059,'#777c80',0,'panel56')
+ B(xx61(1669),3.175,zz61(421),7.164,.636,.071,'#777c80',0,'panel56')
+ for(let j=0;j<4;j++){
+  const z=zz61(668+j*34)
+  bench(xx61(1734),z,1.27,1.283)
+  for(let k=0;k<2;k++)dishes(xx61(1734),1.31,z-.326+k*.589,5+j)
+  basket(xx61(1734),.689,z)
  }
  for(const p of [1583,1632,1681,1730]){
   bench(xx61(p),zz61(1221),2.13,1.22);dishes(xx61(p),1.31,zz61(1221),4)

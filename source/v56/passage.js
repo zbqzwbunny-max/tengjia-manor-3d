@@ -26,11 +26,14 @@ board50('女卫生间',xx61(241),zz61(666),1.64,0,2.98)
 board50('男卫生间',xx61(241),zz61(720),1.64,PI,2.98)
 board50('厨房重地',xx61(1517),zz61(667),2.1,0,2.67)
 v61(288,222,661,[],...metal61)
+// IMG 0805. Line the washroom face without changing the stage-side metal wall.
+rect61(284,284.95,225,658,.433,3.534,'#e0e2df','panel56')
+B(xx61(283.62),1.998,zz61(441.5),.072,.081,zz61(658)-zz61(225),'#a6aaab',0,'inox56')
 h61(222,181,288,[],...metal61)
 v61(288,725,1099)
 for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
  rect61(181,288,lo,hi,.41,.432,'#9ca9a5','stone50')
- // Stall fittings are schematic. Keep the door side free for basins.
+ // 0799–0806. Preserve provisional stall count, keep the entrance aisle clear.
  const base=sign<0?hi-76:lo+76
  for(let j=0;j<6;j++){
   const y=base+sign*j*41
@@ -42,14 +45,26 @@ for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
   C(xx61(199),.64,zz61(m),.31,.42,ivory)
   B(xx61(189),1.03,zz61(m),.31,.65,.57,ivory)
  }
- for(let j=0;j<3;j++){
-  const z=zz61(base+sign*(j*31+16))
-  B(xx61(276),.89,z,.74,.92,1.2,'#e3e0d9')
-  B(xx61(276),1.316,z,.79,.061,1.22,ivory,0,'stone50')
-  C(xx61(282),1.471,z,.028,.326,steel)
-  B(xx61(279),1.637,z,.277,.046,.046,steel)
-  basin64(xx61(276),1.349,z,.291)
-  B(xx61(284),2.03,z,.052,.96,1.18,'#b7c4c5',0,'inox56')
+ // A single white vanity sits in the recess before the first brick return.
+ {
+  const x=xx61(204),z=zz61(base-sign*14)
+  B(x,.841,z,1.013,.812,.639,'#eeeae3')
+  B(x,1.267,z,1.048,.066,.674,ivory,0,'stone50')
+  basin64(x,1.301,z,.261)
+  for(const k of [-1,1])B(x+k*.054,1.059,z-sign*.332,.022,.183,.037,'#353a36')
+  C(x-.325,1.438,z+sign*.167,.026,.291,steel)
+  B(x-.247,1.577,z+sign*.167,.186,.042,.046,steel)
+  B(x,2.029,zz61(base-sign*2.9),.985,1.257,.035,'#b2bfbf',0,'inox56')
+  B(xx61(189),.69,z,.325,.476,.327,'#3b4549')
+ }
+ if(sign>0)for(let j=0;j<4;j++){
+  const x=xx61(280),z=zz61(base+36+j*34)
+  B(x,1.06,z,.231,.873,.48,'#fbfaf6')
+  O(x-.128,.839,z,.281,.176,.241,ivory)
+  O(x-.181,.932,z,.189,.071,.175,'#b3b6ac')
+  C(x,1.562,z,.022,.204,steel)
+  B(xx61(284),1.827,z,.067,.223,.308,'#685b4b')
+  B(xx61(283),1.821,z,.042,.161,.25,'#dad2bd')
  }
  // IMG 0799: exposed brick returns, dark stall doors, closely spaced timber battens.
  for(let j=0;j<6;j++){
@@ -65,7 +80,13 @@ for(const [lo,hi,sign] of [[222,661,-1],[725,1099,1]]){
  B(xx61(216),1.57,zz61(base-sign*3),.33,.281,.128,'#62605a')
  mode='roof'
  rect61(181,288,lo,hi,3.62,3.77,'#f0eada')
- for(let j=lo+3;j<hi;j+=4)B(xx61(235),3.512,zz61(j),4.56,.107,.078,'#926541',0,'oak50')
- for(let x of [211,264])B(xx61(x),3.579,zz61((lo+hi)/2),.071,.033,zz61(hi)-zz61(lo),'#ffebbb',0,light)
+ if(sign>0){
+  for(let j=lo+3;j<hi;j+=4)B(xx61(235),3.512,zz61(j),4.56,.107,.078,'#926541',0,'oak50')
+  for(let x of [211,264])B(xx61(x),3.448,zz61((lo+hi)/2),.071,.033,zz61(hi)-zz61(lo),'#ffebbb',0,light)
+ }else{
+  rect61(184,285,lo,hi,3.53,3.61,'#a6a9a6','panel56')
+  for(let j=lo+9;j<hi;j+=44)B(xx61(235),3.454,zz61(j),4.56,.131,.064,'#666d73',0,'inox56')
+  for(let j=lo+33;j<hi;j+=73)B(xx61(251),3.393,zz61(j),.09,.054,1.438,'#eff7fc',0,light)
+ }
  mode='main'
 }

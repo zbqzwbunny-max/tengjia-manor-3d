@@ -1,10 +1,14 @@
 # 滕家庄园 · 3D 数字沙盘
 
-## 当前网页沙盘 · V65.1
+## 当前网页沙盘 · V66
+
+本地 V66 在 c3abd0a 基础上按照片调整包厢、临窗大厅、走廊、卫生间、舞台、后厨与外檐。详见 [V66 复核与接力](HANDOFF-66.md)。本地开发、远端提交与正式站发布分别核对。
+
+### 上一版 · V65.1
 
 本机和 GitHub 新增 [临窗墙柱及二至四号包厢整改](HANDOFF-65.md)。GitHub 与正式站分开更新，发布前应核对站点版本与既有照片映射。
 
-以公开 GitHub 仓库 `zbqzwbunny-max/tengjia-manor-3d` 的 `main` 为源码基准。[正式沙盘](https://tengjia-manor-tour.nowork-5553.chatgpt.site/) 是唯一对外入口。V65 在 V64 建筑平面上细化侧廊、四号包厢、后厨的材质、照明和器具。室内源码提交为 `1b25f182`，上一版为 `405e3cfc`。Sites 的发布序号和源码版本独立，正式站第 56 版对应 V65。
+V65.1 以公开 GitHub 仓库 `zbqzwbunny-max/tengjia-manor-3d` 的 `main` 为源码基准。[正式沙盘](https://tengjia-manor-tour.nowork-5553.chatgpt.site/) 是唯一对外入口。V65 在 V64 建筑平面上细化侧廊、四号包厢、后厨的材质、照明和器具。室内源码提交为 `1b25f182`，上一版为 `405e3cfc`。Sites 的发布序号和源码版本独立，正式站第 56 版对应 V65。
 
 ### 在原有 Windows 电脑更新
 

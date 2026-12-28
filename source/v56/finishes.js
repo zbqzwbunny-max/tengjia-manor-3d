@@ -76,6 +76,54 @@ function finish50(key,sub,rough=.66,metal=0,indirect=''){
  }
  return m
 }
+
+// 0744 / 0758. Pale mortar and short red bricks. The existing masonry63
+// belongs to damp exterior brickwork and darkens at floor level.
+finish50('hearth66',`
+ vec2 uv=p56/vec2(.208,.074);
+ uv.x+=.5*mod(floor(uv.y),2.);
+ float batch=fract(sin(dot(floor(uv),vec2(42.7,18.2)))*3276.);
+ seam56=line65(uv,vec2(.034,.085));
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.74+.43*batch+.25*tooth56),vec3(.72,.61,.49),seam56);
+ relief65=.0011*tooth56-.003*seam56;`,.84)
+finish50('mosaic66',`
+ vec2 uv=p56/.15;
+ float swatch=fract(sin(dot(floor(uv),vec2(31.3,4.57)))*2498.);
+ seam56=line65(uv,vec2(.014));
+ diffuseColor.rgb=mix(mix(vec3(.8,.72,.56),vec3(.32,.131,.046),swatch*swatch),vec3(.9,.85,.73),seam56);
+ relief65=-.0016*seam56;`,.33)
+finish50('damask66',`
+ vec2 uv=p56*28.;
+ float flower=sin(uv.x+sin(uv.y))*cos(uv.y+sin(uv.x));
+ float k=1.-smoothstep(.2,.44,abs(abs(flower)-.46));
+ diffuseColor.rgb*=1.+(.23*k+.12*sin(uv.x)*sin(uv.y))*(1.-smoothstep(.6,2.,length(fwidth(uv))))+.13*tooth56;`,.72)
+// A local ray-to-wall approximation for the two long mirrors. No second
+// render of the park. Dynamic objects are deliberately not reflected.
+finish50('mirror66','',.14,0,`
+ vec3 ray66=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+ float z66=q50.z-${(.9*cad56.pz(967)).toFixed(5)};
+ float rear66=${(.9*(cad56.pz(1093)-cad56.pz(967))).toFixed(5)};
+ float travel66=5.11/max(.012,-ray66.x);
+ float end66=(ray66.z>0.?rear66-z66:4.42+z66)/max(.012,abs(ray66.z));
+ vec2 hit66=vec2(z66,q50.y)+ray66.zy*min(travel66,end66);
+ float px66=abs(hit66.x);
+ vec3 room66=vec3(.41,.302,.207)*(.95+.04*sin(hit66.y*42.));
+ if(end66<travel66 && ray66.z>0.){
+   room66=vec3(.22,.119,.064)*(.83+.24*sin(end66*ray66.x*29.));
+ }else if(travel66<=end66){
+   if(px66<1.12 && hit66.y<1.98 || px66<.68 && hit66.y<3.25){
+     vec2 bricks=hit66/vec2(.199,.084);
+     bricks.x+=.5*mod(floor(bricks.y),2.);
+     room66=mix(vec3(.16,.064,.034),vec3(.42,.32,.22),line65(bricks,vec2(.042,.092)));
+     if(px66<.48 && hit66.y<1.28)room66*=.36;
+   }
+   if(abs(px66-2.55)<.791 && abs(hit66.y-2.16)<.65)
+    room66=vec3(.353,.215,.062)*(.56+.39*smoothstep(2.13,2.25,hit66.y+.085*sin(px66*5.))+.16*sin(hit66.y*25.));
+ }
+ if(hit66.y>4.01)room66=vec3(.104,.054,.025);
+ if(hit66.y<.45)room66=vec3(.149,.091,.056);
+ outgoingLight=room66*.69+.08*outgoingLight;`)
+
 finish50('oak50',`
  vec2 w56=p56;
  float row56=floor(w56.y/.176);
